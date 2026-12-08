@@ -18,3 +18,11 @@ dist/
 # IDE
 .idea/
 .vscode/
+
+# Application fusionnée
+backend/storage/
+*.db
+*.sqlite3
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
