@@ -128,6 +128,39 @@ THEMES = {
 }
 
 
+_ARABE = re.compile(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]")
+# Dialecte tunisien en lettres latines (« arabizi ») : chiffres-lettres 3/7/9/5 dans un mot, ou mots courants.
+_ARABIZI_CHIFFRE = re.compile(r"\b[a-z]*[a-z][3795][a-z]+\b|\b[3795][a-z]{2,}\b", re.I)
+_ARABIZI_MOTS = {"3andi", "andi", "barcha", "chwaya", "chbik", "chnowa", "nhes", "nhess", "galbi",
+                 "9albi", "sadri", "sedri", "wji3a", "yoja3ni", "ya3tik", "saha", "mrigel", "behi",
+                 "labes", "lebes", "chkoun", "kifech", "3lech", "mridh", "marid"}
+
+CONSIGNE_ARABE = (
+    "RAPPEL DE LANGUE : le dernier message du patient est en arabe (standard ou dialecte tunisien). "
+    "Ta réponse doit être ENTIÈREMENT en arabe standard moderne (fusha), même si les échanges "
+    "précédents étaient en français. N'écris aucune phrase en français. Les balises techniques "
+    "([URGENCE], [ORIENTATION:...]) restent inchangées."
+)
+
+
+def est_arabe(texte: str) -> bool:
+    """Vrai si le message est en écriture arabe ou en dialecte tunisien en lettres latines."""
+    if _ARABE.search(texte):
+        return True
+    mots = re.findall(r"[a-z0-9]+", texte.lower())
+    if any(m in _ARABIZI_MOTS for m in mots):
+        return True
+    return len(_ARABIZI_CHIFFRE.findall(texte)) >= 2
+
+
+def majoritairement_arabe(texte: str) -> bool:
+    """Vrai si au moins la moitié des lettres sont arabes (les balises techniques sont ignorées)."""
+    texte = re.sub(r"\[[A-Z_:]+\]", "", texte)
+    arabes = len(_ARABE.findall(texte))
+    latines = len(re.findall(r"[A-Za-zÀ-ÿ]", texte))
+    return arabes > 0 and arabes >= latines
+
+
 def progression(messages_utilisateur: list[str]) -> dict:
     texte = normalize(" ".join(messages_utilisateur))
     faits = [t for t, rx in THEMES.items() if re.search(rx, texte)]
@@ -204,6 +237,16 @@ class MedicalChat:
                        "plutôt que d'inventer.")
         return system
 
+    def _appeler(self, messages: list[dict]) -> str:
+        r = self.client.chat.completions.create(
+            model=get_settings().groq_model,
+            messages=messages,
+            temperature=0.3,
+            max_tokens=1500,
+            reasoning_effort="low",
+        )
+        return (r.choices[0].message.content or "").strip()
+
     def handle(self, message: str, resultat_ecg: str | None = None) -> dict:
         self._remember("user", message)
 
@@ -216,15 +259,16 @@ class MedicalChat:
         if not self.llm_autorise:
             return self._out(MESSAGE_CONSENTEMENT)
 
+        arabe = est_arabe(message)
+        messages = [{"role": "system", "content": self._system(resultat_ecg)}, *self.history]
+        if arabe:
+            # Rappel placé après l'historique : sinon les échanges précédents en français l'emportent.
+            messages.append({"role": "system", "content": CONSIGNE_ARABE})
         try:
-            r = self.client.chat.completions.create(
-                model=get_settings().groq_model,
-                messages=[{"role": "system", "content": self._system(resultat_ecg)}, *self.history],
-                temperature=0.3,
-                max_tokens=1500,
-                reasoning_effort="low",
-            )
-            texte = (r.choices[0].message.content or "").strip()
+            texte = self._appeler(messages)
+            if arabe and texte and not texte.startswith("[URGENCE]") and not majoritairement_arabe(texte):
+                log.info("chat: réponse hors arabe, nouvel essai")
+                texte = self._appeler(messages) or texte
         except LLMIndisponible:
             log.warning("chat: LLM non configuré")
             return self._out(MESSAGE_ERREUR)

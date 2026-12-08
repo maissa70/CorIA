@@ -89,3 +89,56 @@ def test_progression():
     p = progression(["palpitations depuis 2 jours", "au repos, après le café"])
     assert {"motif", "debut_duree", "circonstances"} <= set(p["themes_abordes"])
     assert 0 < p["pourcentage"] < 100
+
+
+class Sequence(Espion):
+    """Faux client qui renvoie successivement plusieurs textes."""
+
+    def __init__(self, *textes: str) -> None:
+        super().__init__(textes[0])
+        self.textes = list(textes)
+
+    def create(self, **kw):
+        self.texte = self.textes[min(len(self.appels), len(self.textes) - 1)]
+        return super().create(**kw)
+
+
+def test_detection_arabe_et_dialecte_tunisien():
+    from app.services.chat import est_arabe
+    assert est_arabe("أنا حزينة")
+    assert est_arabe("عندي وجيعة في صدري")
+    assert est_arabe("3andi wji3a fi sedri")
+    assert est_arabe("galbi yodhrob barcha")
+    assert not est_arabe("Bonjour, j'ai des palpitations depuis 3 jours, j'ai 37 ans")
+
+
+def test_message_arabe_apres_echanges_en_francais_consigne_en_fin_de_contexte():
+    from app.services.chat import CONSIGNE_ARABE
+    espion = Espion("أنا آسفة لسماع ذلك. هل تشعرين بخفقان؟")
+    chat = MedicalChat(history=[{"role": "assistant", "content": "Bonjour, je vous écoute."}],
+                       client=espion)
+    r = chat.handle("أنا حزينة")
+    envoyes = espion.appels[-1]["messages"]
+    assert envoyes[-1] == {"role": "system", "content": CONSIGNE_ARABE}
+    assert envoyes[-2]["content"] == "أنا حزينة"
+    assert "آسفة" in r["reponse"]
+
+
+def test_message_francais_sans_consigne_arabe():
+    from app.services.chat import CONSIGNE_ARABE
+    espion = Espion("Depuis quand ?")
+    MedicalChat(client=espion).handle("J'ai des palpitations")
+    assert all(m["content"] != CONSIGNE_ARABE for m in espion.appels[-1]["messages"])
+
+
+def test_reponse_en_francais_a_un_message_arabe_relancee_une_fois():
+    seq = Sequence("Je suis désolée d'apprendre cela.", "أنا آسفة لسماع ذلك.")
+    r = MedicalChat(client=seq).handle("أنا حزينة")
+    assert len(seq.appels) == 2
+    assert r["reponse"] == "أنا آسفة لسماع ذلك."
+
+
+def test_reponse_francaise_commencant_par_une_lettre_arabe_relancee():
+    seq = Sequence("أJe suis désolée d'apprendre que vous vous sentez triste.", "أنا آسفة.")
+    r = MedicalChat(client=seq).handle("أنا حزينة")
+    assert len(seq.appels) == 2 and r["reponse"] == "أنا آسفة."
