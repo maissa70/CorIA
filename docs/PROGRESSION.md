@@ -13,6 +13,6 @@ Branche : `fusion-coria`. Pour reprendre : « Reprends à partir de docs/PROGRES
 | 6. Prédiction et visualiseur ECG | terminée |
 | 7. Tableau de bord, chronologie, comparaison, journal, fiches | terminée |
 | 8. Accessibilité, Lecture facile, voix, responsive | terminée |
-| 9. Tests E2E et documentation | à faire |
+| 9. Tests E2E et documentation | terminée |
 
-Prochaine étape : passe accessibilité, Lecture facile, voix, responsive, mesure Lighthouse.
+Toutes les phases sont terminées. Voir docs/RAPPORT_FINAL.md ; en attente de validation.
