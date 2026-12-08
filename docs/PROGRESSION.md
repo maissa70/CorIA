@@ -12,7 +12,7 @@ Branche : `fusion-coria`. Pour reprendre : « Reprends à partir de docs/PROGRES
 | 5. Assistant et demande d'ECG persistante | terminée |
 | 6. Prédiction et visualiseur ECG | terminée |
 | 7. Tableau de bord, chronologie, comparaison, journal, fiches | terminée |
-| 8. Accessibilité, Lecture facile, voix, responsive | en cours |
+| 8. Accessibilité, Lecture facile, voix, responsive | terminée |
 | 9. Tests E2E et documentation | à faire |
 
 Prochaine étape : passe accessibilité, Lecture facile, voix, responsive, mesure Lighthouse.

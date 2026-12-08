@@ -30,6 +30,8 @@ export function AuthProvider({ children }) {
     setDemande: (d) => setUser((u) => (u ? { ...u, demande_ecg: d } : u)),
     connexion: async (email, password) => {
       const u = await api('/auth/login', { method: 'POST', json: { email, password } })
+      // rappel de la demande d'ECG en attente à chaque connexion
+      Object.keys(sessionStorage).filter((k) => k.startsWith('coria.rappel.')).forEach((k) => sessionStorage.removeItem(k))
       setUser(u)
       return u
     },

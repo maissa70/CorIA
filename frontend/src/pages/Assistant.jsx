@@ -102,6 +102,8 @@ export default function Assistant() {
     try {
       const r = await api(`/chat/sessions/${session.id}/${chemin}`, chemin === 'messages' ? { method: 'POST', json: { message: msg } } : { method: 'POST' })
       setSession(await api(`/chat/sessions/${session.id}`))
+      // la demande vient d'être expliquée dans la conversation : pas de rappel avant la prochaine connexion
+      if (r.demande_ecg) sessionStorage.setItem(`coria.rappel.${r.demande_ecg.id}`, '1')
       setDemande(r.demande_ecg)
       if (r.issue) setIssue(r.issue)
       if (r.alerte?.niveau === 'urgence' && r.issue === 'urgence') setUrgence(r.alerte.message)
@@ -202,7 +204,7 @@ export default function Assistant() {
                 </ul>
               </div>
             )}
-            <div className="chat-log" ref={journal} role="log" aria-live="polite" aria-relevant="additions" data-testid="chat-log">
+            <div className="chat-log" ref={journal} role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages de la conversation" tabIndex={0} data-testid="chat-log">
               {messages.map((m) => (
                 <div key={m.id} className={`bubble bubble-${m.role === 'user' ? 'user' : 'assistant'} ${m.content.startsWith(MESSAGE_190_DEBUT) ? 'bubble-urgence' : ''}`}>
                   <span className="sr-only">{m.role === 'user' ? 'Vous : ' : 'CorIA : '}</span>

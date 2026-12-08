@@ -10,7 +10,7 @@ export const fr = {
   },
   prefs: {
     lectureFacile: 'Lecture facile', theme: 'Mode sombre', taille: 'Taille du texte',
-    petit: 'Réduire le texte', normal: 'Texte normal', grand: 'Agrandir le texte',
+    petit: 'A- : réduire le texte', normal: 'A : texte normal', grand: 'A+ : agrandir le texte',
   },
   demande: {
     titre: 'Votre ECG est attendu',

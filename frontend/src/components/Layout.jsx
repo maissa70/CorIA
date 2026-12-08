@@ -22,7 +22,7 @@ function PrefsTools() {
   const { prefs, set, toggle } = usePrefs()
   return (
     <div className="tools">
-      <button type="button" className="btn btn-ghost icon-btn" aria-pressed={prefs.easy} onClick={() => toggle('easy')} data-testid="toggle-easy">
+      <button type="button" className="btn btn-ghost icon-btn" aria-pressed={prefs.easy} onClick={() => toggle('easy')} data-testid="toggle-easy" aria-label={t('prefs.lectureFacile')}>
         <Icon name="eye" /> <span>{t('prefs.lectureFacile')}</span>
       </button>
       <div className="segmented hide-easy" role="group" aria-label={t('prefs.taille')}>
@@ -46,7 +46,7 @@ function Header() {
   useEffect(() => setOuvert(false), [loc.pathname])
   const enAttente = demande?.statut === 'en_attente'
   return (
-    <header className="site-header">
+    <header className={`site-header ${user ? 'header-app' : ''}`}>
       <div className="container">
         <Link className="brand" to={user ? '/espace' : '/'}>
           <span className="brand-mark"><Icon name="heart" size={22} /></span> CorIA
@@ -67,7 +67,7 @@ function Header() {
               <NavLink to="/espace/chronologie" className="hide-easy"><Icon name="clock" size={18} /> {t('nav.chronologie')}</NavLink>
               <NavLink to="/espace/urgence"><Icon name="phone" size={18} /> {t('nav.fiche')}</NavLink>
               <NavLink to="/espace/profil"><Icon name="user" size={18} /> {t('nav.profil')}</NavLink>
-              <button type="button" className="btn btn-ghost" onClick={async () => { await deconnexion(); nav('/') }}>{t('nav.deconnexion')}</button>
+              <button type="button" className="btn btn-ghost" onClick={async () => { nav('/'); await deconnexion() }}>{t('nav.deconnexion')}</button>
             </>
           ) : (
             <>

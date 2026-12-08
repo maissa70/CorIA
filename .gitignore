@@ -26,3 +26,8 @@ backend/storage/
 frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
+
+# artefacts E2E
+backend/storage_e2e/
+backend/storage_e2e_pw/
+frontend/e2e/.auth/

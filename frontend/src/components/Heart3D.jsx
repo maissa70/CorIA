@@ -46,15 +46,15 @@ function Coeur({ periode, couleurs }) {
   }, [geo, couleurs])
   useFrame(({ clock }) => {
     const k = echelle(clock.getElapsedTime(), periode)
-    ref.current.scale.setScalar(k)
+    ref.current.scale.setScalar(0.8 * k)
   })
-  return <mesh ref={ref} geometry={geo} material={materiau} rotation={[Math.PI, 0, 0]} />
+  return <mesh ref={ref} geometry={geo} material={materiau} />
 }
 
 export default function Heart3D({ periode = 1, couleurs = null, label = 'Cœur en 3D qui bat au rythme du tracé ECG. Faites-le tourner à la souris ou au doigt.' }) {
   return (
     <div role="img" aria-label={label} style={{ width: '100%', height: '100%' }}>
-      <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0, 4.2], fov: 40 }} gl={{ antialias: true, powerPreference: 'low-power' }}>
+      <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0, 6], fov: 40 }} gl={{ antialias: true, powerPreference: 'low-power' }}>
         <ambientLight intensity={0.6} />
         <directionalLight position={[3, 4, 5]} intensity={1.4} />
         <directionalLight position={[-4, -2, -3]} intensity={0.5} color="#7cc0ff" />
