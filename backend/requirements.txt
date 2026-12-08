@@ -22,3 +22,4 @@ SQLAlchemy==2.1.10
 torch==2.15.0+cpu
 uvicorn==0.56.0
 wfdb==6.2.0
+email-validator==2.4.0

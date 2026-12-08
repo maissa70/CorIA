@@ -98,6 +98,12 @@ MESSAGE_ERREUR = (
     "Je rencontre un souci technique pour répondre. Si vous ressentez une douleur "
     "dans la poitrine, un malaise ou un essoufflement, appelez le 190."
 )
+MESSAGE_CONSENTEMENT = (
+    "Pour vous répondre, CorIA doit envoyer vos messages à un service d'IA externe (Groq). "
+    "Vous n'avez pas donné cet accord : vous pouvez l'activer dans Profil > Consentements. "
+    "Les signes d'urgence restent détectés sans IA externe : en cas de douleur dans la "
+    "poitrine, de malaise ou d'essoufflement, appelez le 190."
+)
 MESSAGE_ACCUEIL = (
     "Bonjour, je suis CorIA, votre cardiologue virtuelle. Je suis une IA : je ne pose pas de "
     "diagnostic, mais je peux vous écouter, vous expliquer et vous orienter. Qu'est-ce qui "
@@ -143,20 +149,22 @@ def detecter_issue(texte_llm: str) -> tuple[str, str | None]:
 
 class MedicalChat:
     def __init__(self, history: list[dict] | None = None, urgence: bool = False,
-                 contexte: str = "", client=None) -> None:
+                 contexte: str = "", client=None, llm_autorise: bool = True) -> None:
         self.history: list[dict] = list(history or [])[-MAX_MESSAGES:]
         self.urgence = urgence
         self.contexte = contexte  # informations d'état (demande d'ECG en attente, annulée...)
         self.kb = _kb()
         self.sources: list[str] = []
         self._client = client
+        self.llm_autorise = llm_autorise
 
     @classmethod
-    def from_history(cls, messages: list[dict], urgence: bool, contexte: str = "", client=None):
+    def from_history(cls, messages: list[dict], urgence: bool, contexte: str = "", client=None,
+                     llm_autorise: bool = True):
         """Reconstruit une session depuis les messages en base (role user/assistant)."""
         hist = [{"role": m["role"], "content": m["content"]}
                 for m in messages if m["role"] in ("user", "assistant")]
-        return cls(hist, urgence=urgence, contexte=contexte, client=client)
+        return cls(hist, urgence=urgence, contexte=contexte, client=client, llm_autorise=llm_autorise)
 
     @property
     def client(self):
@@ -204,6 +212,9 @@ class MedicalChat:
             self.urgence = True
             self._remember("assistant", MESSAGE_190)
             return self._out(MESSAGE_190, "urgence")
+
+        if not self.llm_autorise:
+            return self._out(MESSAGE_CONSENTEMENT)
 
         try:
             r = self.client.chat.completions.create(

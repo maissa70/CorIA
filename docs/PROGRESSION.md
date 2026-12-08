@@ -6,8 +6,8 @@ Branche : `fusion-coria`. Pour reprendre : « Reprends à partir de docs/PROGRES
 |---|---|
 | 0. Audit et plan | terminée |
 | 1. Monorepo et backend unifié | terminée |
-| 2. Base de données, authentification, persistance | en cours |
-| 3. Validation des fichiers, inférence, rapport, PDF | à faire |
+| 2. Base de données, authentification, persistance | terminée |
+| 3. Validation des fichiers, inférence, rapport, PDF | en cours |
 | 4. Design system, landing 3D, authentification (front) | à faire |
 | 5. Assistant et demande d'ECG persistante | à faire |
 | 6. Prédiction et visualiseur ECG | à faire |
@@ -15,4 +15,4 @@ Branche : `fusion-coria`. Pour reprendre : « Reprends à partir de docs/PROGRES
 | 8. Accessibilité, Lecture facile, voix, responsive | à faire |
 | 9. Tests E2E et documentation | à faire |
 
-Prochaine étape : modèles SQLAlchemy, Alembic, authentification, routers chat et demandes d'ECG.
+Prochaine étape : validation stricte des fichiers ECG, upload, inférence, explications asynchrones, rapport LLM, PDF.
