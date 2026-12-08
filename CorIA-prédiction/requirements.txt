@@ -1,0 +1,21 @@
+# Dépendances Python pour le prétraitement, l'entraînement, l'inférence et le notebook.
+# Pour un environnement GPU, installer au besoin la build PyTorch adaptée à la plateforme.
+torch>=2.3
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+matplotlib
+wfdb
+neurokit2==0.2.10  # 0.2.12 plante a l import sous Python 3.9 (syntaxe float | None)
+captum
+requests
+psutil
+jupyter
+ipykernel
+streamlit
+plotly
+reportlab
+groq
+python-dotenv

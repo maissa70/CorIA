@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.idea/
+.vscode/
+*.csv
+data.py
+test_rapide.py
+.tests_fold10/
+generer_tests.py
+# Generated artifacts
+artefacts/
+data/
+code/
