@@ -1,0 +1,23 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
+import { PrefsProvider } from './context/PrefsContext.jsx'
+import { setLangue } from './lib/i18n.js'
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/components.css'
+
+setLangue('fr')
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <PrefsProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </PrefsProvider>
+    </BrowserRouter>
+  </StrictMode>,
+)

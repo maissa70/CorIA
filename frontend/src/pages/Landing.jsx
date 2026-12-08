@@ -1,0 +1,125 @@
+import { Link } from 'react-router-dom'
+import HeroHeart from '../components/HeroHeart.jsx'
+import Icon from '../components/Icon.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+
+const FAQ = [
+  ['CorIA pose-t-elle un diagnostic ?',
+    "Non. CorIA n'est pas un dispositif médical. L'assistante vous écoute, vous explique et vous oriente ; le modèle d'analyse ECG donne une indication qui doit toujours être interprétée par un médecin."],
+  ['Quels fichiers ECG puis-je importer ?',
+    "Uniquement des ECG numériques 12 dérivations : CSV, WFDB (les deux fichiers .hea et .dat) ou NPY. Demandez le fichier numérique au centre où vous avez fait l'examen. Les photos, scans et autres documents ne sont pas acceptés dans cette version."],
+  ['Que se passe-t-il si mon ECG est de mauvaise qualité ?',
+    "CorIA contrôle d'abord la qualité du signal. S'il est inexploitable, aucun résultat n'est affiché : CorIA vous explique pourquoi et comment refaire l'examen."],
+  ['Un résultat « normal » veut-il dire que tout va bien ?',
+    "Non. Le modèle ne connaît que 5 catégories. Un résultat normal ne permet pas d'exclure un problème. Parlez-en à votre médecin, surtout si vous avez des symptômes."],
+  ['Qui peut voir mes données ?',
+    "Vous seul. Chaque compte n'accède qu'à ses propres données. Vous pouvez exporter toutes vos données ou supprimer votre compte à tout moment depuis votre profil."],
+  ['Que faire en cas de douleur dans la poitrine ?',
+    "Appelez immédiatement le 190 (SAMU). N'attendez pas une analyse d'ECG ni une réponse de CorIA."],
+]
+
+export default function Landing() {
+  const { user } = useAuth()
+  const cible = user ? '/espace' : '/inscription'
+  return (
+    <>
+      <section className="hero">
+        <div className="container hero-grid">
+          <div className="stack">
+            <span className="eyebrow">Cardiologie · Intelligence artificielle expliquée</span>
+            <h1>Votre cœur, expliqué simplement.</h1>
+            <p className="hero-lead">
+              CorIA mène avec vous une consultation d'orientation, analyse votre ECG numérique et vous montre
+              ce que le modèle a regardé, en langage clair. Tout reste réuni dans votre dossier.
+            </p>
+            <div className="row">
+              <Link className="btn btn-lg" to={cible}>{user ? 'Ouvrir mon espace' : 'Commencer gratuitement'} <Icon name="arrow" /></Link>
+              {!user && <Link className="btn btn-secondary btn-lg" to="/connexion">J'ai déjà un compte</Link>}
+            </div>
+            <p className="small muted"><Icon name="shield" size={16} style={{ display: 'inline', verticalAlign: '-3px' }} /> CorIA n'est pas un dispositif médical et ne pose aucun diagnostic.</p>
+          </div>
+          <HeroHeart />
+        </div>
+      </section>
+
+      <section className="section section-alt" aria-labelledby="piliers">
+        <div className="container stack">
+          <span className="eyebrow">Ce que fait CorIA</span>
+          <h2 id="piliers">Trois piliers pour mieux comprendre votre cœur</h2>
+          <div className="grid-3">
+            <article className="card pillar">
+              <span className="pillar-icon"><Icon name="chat" size={28} /></span>
+              <h3>Assistant d'orientation</h3>
+              <p>Une cardiologue virtuelle vous pose les bonnes questions, une à la fois, et vous oriente : rien d'inquiétant, un ECG à faire, ou le 190 en cas d'urgence.</p>
+            </article>
+            <article className="card pillar">
+              <span className="pillar-icon red"><Icon name="pulse" size={28} /></span>
+              <h3>Analyse ECG expliquée</h3>
+              <p>Importez votre ECG numérique (CSV, WFDB ou NPY). Un modèle l'analyse, mesure la fréquence et les intervalles, et montre les zones du tracé qui l'ont influencé.</p>
+            </article>
+            <article className="card pillar">
+              <span className="pillar-icon"><Icon name="clock" size={28} /></span>
+              <h3>Suivi et historique</h3>
+              <p>Conversations, ECG, résultats et journal de symptômes dans une seule chronologie. Comparez deux ECG et préparez votre consultation.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="comment">
+        <div className="container stack">
+          <span className="eyebrow">Comment ça marche</span>
+          <h2 id="comment">En 3 étapes</h2>
+          <ol className="how">
+            <li><h3>Parlez à CorIA</h3><p>Décrivez ce que vous ressentez. Si un signe d'urgence apparaît, CorIA vous demande immédiatement d'appeler le 190.</p></li>
+            <li><h3>Faites votre ECG</h3><p>Si un ECG est conseillé, la demande reste dans votre espace jusqu'à ce que vous l'importiez, même des jours plus tard.</p></li>
+            <li><h3>Comprenez le résultat</h3><p>Un résumé en langage simple, puis les détails si vous le souhaitez. Téléchargez le PDF pour votre médecin.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="section section-alt ecg-paper" aria-labelledby="transparence">
+        <div className="container grid-2">
+          <div className="stack">
+            <span className="eyebrow">Transparence</span>
+            <h2 id="transparence">Ce que l'IA sait faire, et ses limites</h2>
+            <ul>
+              <li>Le modèle reconnaît 5 grandes catégories (normal, signes d'infarctus, anomalies ST/T, troubles de conduction, hypertrophie). Rien d'autre.</li>
+              <li>Ses probabilités sont calibrées et comparées à des seuils fixes, affichés avec le résultat.</li>
+              <li>Les mesures sont approximatives (ECG ramené à 100 Hz : ±20 ms).</li>
+              <li>Les zones « influentes » indiquent où le modèle a regardé : c'est une influence numérique, pas une localisation médicale.</li>
+              <li>Un résultat normal ne permet pas d'exclure un problème.</li>
+            </ul>
+          </div>
+          <div className="card stack" id="confidentialite">
+            <span className="eyebrow">Confidentialité</span>
+            <h2>Vos données vous appartiennent</h2>
+            <p>Vos données de santé ne sont traitées qu'avec votre accord explicite, dans le respect de la loi tunisienne n° 2004-63 et des principes du RGPD.</p>
+            <ul>
+              <li>Chaque patient ne voit que ses propres données.</li>
+              <li>L'envoi de vos messages au service d'IA Groq se fait seulement avec votre accord, sans nom ni signal ECG.</li>
+              <li>Export de toutes vos données et suppression du compte à tout moment.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="section faq" aria-labelledby="faq">
+        <div className="container stack">
+          <h2 id="faq">Questions fréquentes</h2>
+          {FAQ.map(([q, r]) => (
+            <details key={q}><summary>{q}</summary><p>{r}</p></details>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container cta stack">
+          <h2>Prêt à mieux comprendre votre cœur ?</h2>
+          <p>Créez votre espace en une minute. Vous pouvez supprimer vos données à tout moment.</p>
+          <div><Link className="btn btn-lg" to={cible}>{user ? 'Ouvrir mon espace' : 'Créer mon espace'}</Link></div>
+        </div>
+      </section>
+    </>
+  )
+}
