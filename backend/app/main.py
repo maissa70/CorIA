@@ -25,7 +25,9 @@ async def lifespan(app: FastAPI):
     s = get_settings()
     try:
         from app.db.session import init_db
+        from app.services.inference import marquer_explications_interrompues
         init_db()
+        marquer_explications_interrompues()
     except ImportError:
         pass
     if s.load_models:

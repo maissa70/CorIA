@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     load_models: bool = True  # False : pas de chargement des poids (tests rapides)
     storage_dir: Path = BACKEND_DIR / "storage"
     max_upload_mb: int = 20
+    explain_sync: bool = False  # True : explications calculées dans la requête (tests)
 
     @property
     def artefacts(self) -> dict[str, Path]:

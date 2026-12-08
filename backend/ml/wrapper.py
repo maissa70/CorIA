@@ -102,8 +102,13 @@ def pretraiter(chemin: Path, fs: float | None, unite: str | None):
     return module("ecg_preproc").preprocess(chemin, fs=fs, units=unite, norm_stats=norm_stats())
 
 
+_calcul = threading.Lock()  # un seul calcul torch à la fois (prédiction ou explication)
+
+
 def predire(nom: str, x_norm: np.ndarray) -> dict:
-    return charger_predictor(nom).predict(x_norm)
+    pred = charger_predictor(nom)
+    with _calcul:
+        return pred.predict(x_norm)
 
 
 def mesurer(x_mv: np.ndarray, qc: dict) -> dict:
@@ -115,7 +120,9 @@ def expliquer(nom: str, x_norm: np.ndarray, x_mv: np.ndarray, methode: str = "ig
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    doc, fig = module("explain").explain(x_norm, x_mv, charger_predictor(nom), method=methode)
+    pred = charger_predictor(nom)
+    with _calcul:
+        doc, fig = module("explain").explain(x_norm, x_mv, pred, method=methode)
     plt.close(fig)
     return doc
 
