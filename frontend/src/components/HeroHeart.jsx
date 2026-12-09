@@ -4,9 +4,9 @@ import { ZONES } from '../lib/coeur.js'
 import EcgLine from './EcgLine.jsx'
 import Icon from './Icon.jsx'
 
-// Le cœur est l'illustration de référence fournie (extraite telle quelle, avec ses anneaux et son socle).
+// Le cœur est l'illustration fournie pour l'accueil, utilisée telle quelle (anneaux, tracés ECG et socle compris).
 // Autour d'elle : profondeur à la souris, pulsation au rythme réel, anneaux et particules animés.
-export const IMAGE_COEUR = '/images/coeur-reference.webp'
+export const IMAGE_COEUR = '/images/coeur-accueil.webp'
 
 export function webglDisponible() {
   try {
@@ -115,7 +115,7 @@ export function HeartStage({ bpm = null, legende = true, controles = true, class
           <ellipse cx="200" cy="205" rx="185" ry="52" /><ellipse cx="200" cy="300" rx="150" ry="34" />
         </svg>
         <div className="holo-heart">
-          <img className="holo-img" src={IMAGE_COEUR} width="645" height="930" decoding="async" onLoad={() => setCharge(true)}
+          <img className="holo-img" src={IMAGE_COEUR} width="414" height="434" decoding="async" onLoad={() => setCharge(true)}
             alt="Cœur anatomique rouge et bleu, entouré d’anneaux holographiques cyan, posé sur un socle lumineux" />
           <span className="holo-pedestal" aria-hidden="true" />
           {ZONES.map((z) => (

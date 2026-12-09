@@ -165,7 +165,7 @@ function BarreLaterale() {
       </nav>
       {!mini && (
         <div className="side-deco" aria-hidden="true">
-          <img src="/images/coeur-reference.webp" alt="" width="645" height="930" loading="lazy" decoding="async" />
+          <img src="/images/coeur-accueil.webp" alt="" width="414" height="434" loading="lazy" decoding="async" />
           <svg viewBox="0 0 240 80" preserveAspectRatio="none"><path d="M0 44h70l8-14 10 30 12-50 10 44 6-10h124" /></svg>
         </div>
       )}

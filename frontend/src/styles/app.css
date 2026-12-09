@@ -159,7 +159,7 @@
 .holo[data-anime='true'] .holo-glow { animation: holoRespire var(--beat) ease-in-out infinite; }
 .holo-particles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .holo-scene { position: absolute; inset: 4% 6% 12%; z-index: 2; display: grid; place-items: center; transform-style: preserve-3d; }
-.holo-heart { position: relative; height: 100%; aspect-ratio: 645 / 930; max-width: 100%; transform-style: preserve-3d;
+.holo-heart { position: relative; height: 100%; aspect-ratio: 414 / 434; max-width: 100%; transform-style: preserve-3d;
   transform: scale(var(--zoom)) rotateY(calc(var(--px) * 14deg)) rotateX(calc(var(--py) * -10deg)); transition: transform 500ms var(--ease); }
 .holo[data-anime='true'][data-auto='true'] .holo-heart { animation: holoFlotte 9s ease-in-out infinite; }
 .holo-img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; transform-origin: 50% 42%;
@@ -167,7 +167,7 @@
 .holo[data-charge='true'] .holo-img { opacity: 1; transform: none; }
 .holo[data-anime='true'][data-charge='true'] .holo-img { animation: holoBat var(--beat) ease-in-out infinite; }
 [data-easy='true'] .holo-img, .holo[data-anime='false'] .holo-img { opacity: 1; transform: none; transition: none; }
-.holo-pedestal { position: absolute; left: 22%; right: 22%; bottom: 13%; height: 7%; border-radius: 50%; background: radial-gradient(ellipse, rgba(103, 221, 245, 0.85), rgba(59, 130, 246, 0.25) 55%, transparent 72%); mix-blend-mode: screen; pointer-events: none; opacity: 0.5; }
+.holo-pedestal { position: absolute; left: 20%; right: 20%; bottom: 14%; height: 8%; border-radius: 50%; background: radial-gradient(ellipse, rgba(103, 221, 245, 0.85), rgba(59, 130, 246, 0.25) 55%, transparent 72%); mix-blend-mode: screen; pointer-events: none; opacity: 0.5; }
 .holo[data-anime='true'] .holo-pedestal { animation: holoSocle var(--beat) ease-in-out infinite; }
 .holo-rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: translate(calc(var(--px) * 10px), calc(var(--py) * 6px)); transition: transform 400ms var(--ease); }
 .holo-rings.back { z-index: -1; opacity: 0.55; }
