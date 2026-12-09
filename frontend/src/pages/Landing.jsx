@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx'
 import CoriaAvatar from '../components/CoriaAvatar.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { AVATARS } from '../lib/avatars.js'
+import { BoutonLectureFacile } from '../components/Layout.jsx'
 
 const FAQ = [
   ['CorIA pose-t-elle un diagnostic ?',
@@ -25,7 +26,7 @@ export default function Landing() {
   const cible = user ? '/espace' : '/inscription'
   return (
     <>
-      <section className="hero">
+      <section className="hero" id="haut">
         <div className="container hero-grid">
           <div className="stack">
             <span className="eyebrow">Cardiologie · Intelligence artificielle expliquée</span>
@@ -38,40 +39,81 @@ export default function Landing() {
               <Link className="btn btn-lg" to={cible}>{user ? 'Ouvrir mon espace' : 'Commencer gratuitement'} <Icon name="arrow" /></Link>
               {!user && <Link className="btn btn-secondary btn-lg" to="/connexion">J'ai déjà un compte</Link>}
             </div>
+            <div className="row hero-confort">
+              <BoutonLectureFacile />
+              <a className="hero-urgence" href="tel:190"><Icon name="phone" size={16} /> Urgence : appelez le 190</a>
+            </div>
             <p className="small muted"><Icon name="shield" size={16} style={{ display: 'inline', verticalAlign: '-3px' }} /> CorIA n'est pas un dispositif médical et ne pose aucun diagnostic.</p>
           </div>
           <HeroHeart />
         </div>
       </section>
 
-      <section className="section section-alt" aria-labelledby="piliers">
+      <section className="section section-alt" id="fonctionnalites" aria-labelledby="titre-fonctionnalites">
         <div className="container stack">
-          <span className="eyebrow">Ce que fait CorIA</span>
-          <h2 id="piliers">Trois piliers pour mieux comprendre votre cœur</h2>
-          <div className="grid-3">
-            <article className="card pillar">
-              <span className="pillar-icon"><Icon name="chat" size={28} /></span>
+          <div className="grid-2 intro-visuel">
+            <div className="stack">
+              <span className="eyebrow">Ce que fait CorIA</span>
+              <h2 id="titre-fonctionnalites">Quatre outils réunis pour mieux comprendre votre cœur</h2>
+              <p className="muted">Une assistante d'orientation, une analyse d'ECG expliquée, un suivi dans le temps et des documents à remettre à votre médecin. Tout reste dans votre espace personnel.</p>
+            </div>
+            <img className="illu" src="/images/accueil/fonctions.webp" alt="" width="506" height="443" loading="lazy" />
+          </div>
+          <div className="features">
+            <article className="card feature">
+              <div className="feature-media feature-avatar"><CoriaAvatar portrait alt="" /></div>
+              <span className="pillar-icon"><Icon name="chat" size={24} /></span>
               <h3>Assistant d'orientation</h3>
-              <p>Une cardiologue virtuelle vous pose les bonnes questions, une à la fois, et vous oriente : rien d'inquiétant, un ECG à faire, ou le 190 en cas d'urgence.</p>
+              <p>Une assistante virtuelle vous pose les bonnes questions, une à la fois, et vous oriente : rien d'inquiétant, un ECG à faire, ou le 190 en cas d'urgence.</p>
             </article>
-            <article className="card pillar">
-              <span className="pillar-icon cyan"><Icon name="pulse" size={28} /></span>
+            <article className="card feature">
+              <div className="feature-media"><img src="/images/accueil/ecg-ecran.webp" alt="" width="580" height="488" loading="lazy" /></div>
+              <span className="pillar-icon cyan"><Icon name="pulse" size={24} /></span>
               <h3>Analyse ECG expliquée</h3>
               <p>Importez votre ECG numérique (CSV, WFDB ou NPY). Un modèle l'analyse, mesure la fréquence et les intervalles, et montre les zones du tracé qui l'ont influencé.</p>
             </article>
-            <article className="card pillar">
-              <span className="pillar-icon navy"><Icon name="trend" size={28} /></span>
+            <article className="card feature">
+              <div className="feature-media"><img src="/images/accueil/evolution.webp" alt="" width="643" height="443" loading="lazy" /></div>
+              <span className="pillar-icon navy"><Icon name="trend" size={24} /></span>
               <h3>Suivi et historique</h3>
-              <p>Conversations, ECG, résultats et journal de symptômes dans une seule chronologie. Comparez deux ECG et préparez votre consultation.</p>
+              <p>Conversations, ECG, résultats et journal de symptômes dans une seule chronologie. Comparez deux ECG dans le temps.</p>
+            </article>
+            <article className="card feature">
+              <div className="feature-media"><img src="/images/accueil/rapport.webp" alt="" width="505" height="443" loading="lazy" /></div>
+              <span className="pillar-icon"><Icon name="file" size={24} /></span>
+              <h3>Rapports PDF</h3>
+              <p>Un compte rendu en langage simple et un document à remettre à votre médecin pour préparer la consultation.</p>
             </article>
           </div>
+          <p className="small muted">Illustrations : les valeurs visibles dans les images sont fictives.</p>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="visages">
+      <section className="section" id="comment" aria-labelledby="titre-comment">
+        <div className="container stack">
+          <div className="grid-2 intro-visuel">
+            <div className="stack">
+              <span className="eyebrow">Comment ça marche</span>
+              <h2 id="titre-comment">De votre ressenti au compte rendu, en 6 étapes</h2>
+              <p className="muted">CorIA prépare la rencontre avec votre médecin : c'est lui qui interprète l'ECG et décide de la suite.</p>
+            </div>
+            <img className="illu" src="/images/accueil/medecin-ecran.webp" alt="Illustration : un médecin lit un tracé ECG sur un écran." width="285" height="250" loading="lazy" />
+          </div>
+          <ol className="pipeline-band">
+            <li><h3>Parlez à CorIA</h3><p className="small">Décrivez ce que vous ressentez. Un signe d'urgence ? CorIA vous demande immédiatement d'appeler le 190.</p></li>
+            <li><h3>Un ECG si utile</h3><p className="small">La demande reste dans votre espace jusqu'à l'import, même des jours plus tard.</p></li>
+            <li><h3>Contrôle qualité</h3><p className="small">Bruit, dérive, électrodes : un signal inexploitable n'est jamais interprété.</p></li>
+            <li><h3>Analyse par le modèle</h3><p className="small">12 dérivations à 100 Hz, 5 grandes catégories, seuils fixes.</p></li>
+            <li><h3>Mesures et zones</h3><p className="small">FC, PR, QRS, QTc, axe, et les zones du tracé qui ont influencé le modèle.</p></li>
+            <li><h3>Résumé et PDF</h3><p className="small">Un résumé en langage simple et un document pour votre médecin.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="section section-alt" id="assistante" aria-labelledby="titre-assistante">
         <div className="container stack">
           <span className="eyebrow">Votre assistante virtuelle</span>
-          <h2 id="visages">Six visages pour une même IA à votre écoute</h2>
+          <h2 id="titre-assistante">Six visages pour une même IA à votre écoute</h2>
           <p className="muted" style={{ maxWidth: 760 }}>Choisissez dans votre espace le visage de CorIA qui vous met le plus à l’aise. Ce sont des avatars : quel que soit le visage, c’est la même intelligence artificielle qui vous répond, jamais un médecin.</p>
           <div className="visages">
             {AVATARS.map((a, i) => (
@@ -84,24 +126,9 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="comment">
-        <div className="container stack">
-          <span className="eyebrow">Comment ça marche</span>
-          <h2 id="comment">De votre ressenti au compte rendu, en 6 étapes</h2>
-          <ol className="pipeline-band">
-            <li><h3>Parlez à CorIA</h3><p className="small">Décrivez ce que vous ressentez. Un signe d'urgence ? CorIA vous demande immédiatement d'appeler le 190.</p></li>
-            <li><h3>Un ECG si utile</h3><p className="small">La demande reste dans votre espace jusqu'à l'import, même des jours plus tard.</p></li>
-            <li><h3>Contrôle qualité</h3><p className="small">Bruit, dérive, électrodes : un signal inexploitable n'est jamais interprété.</p></li>
-            <li><h3>Analyse par le modèle</h3><p className="small">12 dérivations à 100 Hz, 5 grandes catégories, seuils fixes.</p></li>
-            <li><h3>Mesures et zones</h3><p className="small">FC, PR, QRS, QTc, axe, et les zones du tracé qui ont influencé le modèle.</p></li>
-            <li><h3>Résumé et PDF</h3><p className="small">Un résumé en langage simple et un document pour votre médecin.</p></li>
-          </ol>
-        </div>
-      </section>
-
-      <section className="section section-alt" aria-labelledby="quotidien">
+      <section className="section" aria-labelledby="quotidien">
         <div className="container grid-2" style={{ alignItems: 'center' }}>
-          <img src="/images/personne.webp" alt="Une femme consulte CorIA sur sa tablette, installée dans son canapé." width="960" height="600" loading="lazy"
+          <img src="/images/accueil/couple.webp" alt="Illustration : un couple de seniors souriant." width="450" height="370" loading="lazy"
             style={{ width: '100%', height: 'auto', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)' }} />
           <div className="stack">
             <span className="eyebrow">Chez vous, à votre rythme</span>
@@ -113,7 +140,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section section-alt ecg-paper" aria-labelledby="transparence">
+      <section className="section section-alt ecg-paper" id="securite" aria-labelledby="transparence">
         <div className="container grid-2">
           <div className="stack">
             <span className="eyebrow">Transparence</span>
@@ -139,9 +166,9 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="section faq" aria-labelledby="faq">
+      <section className="section faq" id="faq" aria-labelledby="titre-faq">
         <div className="container stack">
-          <h2 id="faq">Questions fréquentes</h2>
+          <h2 id="titre-faq">Questions fréquentes</h2>
           {FAQ.map(([q, r]) => (
             <details key={q}><summary>{q}</summary><p>{r}</p></details>
           ))}
@@ -149,10 +176,13 @@ export default function Landing() {
       </section>
 
       <section className="section">
-        <div className="container cta stack">
-          <h2>Prêt à mieux comprendre votre cœur ?</h2>
-          <p>Créez votre espace en une minute. Vous pouvez supprimer vos données à tout moment.</p>
-          <div><Link className="btn btn-lg" to={cible}>{user ? 'Ouvrir mon espace' : 'Créer mon espace'}</Link></div>
+        <div className="container cta cta-visuel">
+          <img src="/images/accueil/patiente.webp" alt="" width="290" height="371" loading="lazy" />
+          <div className="stack">
+            <h2>Prêt à mieux comprendre votre cœur ?</h2>
+            <p>Créez votre espace en une minute. Vous pouvez supprimer vos données à tout moment.</p>
+            <div><Link className="btn btn-lg" to={cible}>{user ? 'Ouvrir mon espace' : 'Créer mon espace'}</Link></div>
+          </div>
         </div>
       </section>
     </>

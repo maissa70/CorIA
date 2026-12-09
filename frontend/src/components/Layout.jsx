@@ -38,7 +38,7 @@ function BoutonTheme() {
   )
 }
 
-function BoutonLectureFacile({ texte = true }) {
+export function BoutonLectureFacile({ texte = true }) {
   const { prefs, toggle } = usePrefs()
   return (
     <button type="button" className={`btn btn-ghost topbar-btn easy-btn ${texte ? '' : 'icon-btn'}`} aria-pressed={prefs.easy} onClick={() => toggle('easy')}
@@ -80,35 +80,70 @@ export { initiales } from './ProfilAvatar.jsx'
 
 /* ---------------------------------------------------------------- Espace public */
 
+// Sections de la page d'accueil publique, dans l'ordre de la page.
+const SECTIONS = [
+  ['haut', 'Accueil'], ['fonctionnalites', 'Fonctionnalités'], ['comment', 'Comment ça marche'],
+  ['assistante', 'Assistante IA'], ['securite', 'Sécurité'], ['faq', 'FAQ'],
+]
+
+/** Section visible à l'écran (pour surligner le bon lien). */
+function useSectionActive(actif) {
+  const [id, setId] = useState('haut')
+  useEffect(() => {
+    if (!actif) return undefined
+    let raf = 0
+    const calcule = () => {
+      raf = 0
+      const bas = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      let courant = 'haut'
+      for (const [k] of SECTIONS) {
+        const el = document.getElementById(k)
+        if (el && el.getBoundingClientRect().top <= 140) courant = k
+      }
+      // En bas de page, la dernière section peut ne jamais atteindre le haut de l'écran.
+      if (bas && document.getElementById('faq')?.getBoundingClientRect().top < window.innerHeight) courant = 'faq'
+      setId(courant)
+    }
+    const surScroll = () => { if (!raf) raf = requestAnimationFrame(calcule) }
+    calcule()
+    window.addEventListener('scroll', surScroll, { passive: true })
+    window.addEventListener('resize', surScroll)
+    return () => { window.removeEventListener('scroll', surScroll); window.removeEventListener('resize', surScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [actif])
+  return id
+}
+
 function EnTetePublic() {
   const { user } = useAuth()
   const [ouvert, setOuvert] = useState(false)
   const loc = useLocation()
-  useEffect(() => setOuvert(false), [loc.pathname])
+  const surAccueil = loc.pathname === '/'
+  const active = useSectionActive(surAccueil)
+  useEffect(() => setOuvert(false), [loc.pathname, loc.hash])
   return (
     <header className="public-header">
       <div className="container">
         <Link className="brand" to={user ? '/espace' : '/'}>
           <span className="brand-mark"><Logo uid="pub" /></span> <span>CorIA</span>
         </Link>
-        <nav id="nav-principale" className="nav" data-open={ouvert} aria-label="Navigation principale">
+        <nav id="nav-principale" className="nav nav-sections" data-open={ouvert} aria-label="Sections de la page d’accueil">
+          {SECTIONS.map(([id, lib]) => (
+            <Link key={id} to={id === 'haut' ? '/' : `/#${id}`} aria-current={surAccueil && active === id ? 'true' : undefined}
+              onClick={() => { if (surAccueil && id === 'haut') window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{lib}</Link>
+          ))}
+        </nav>
+        <div className="tools">
+          <BoutonTheme />
           {user ? (
             <Link className="btn" to="/espace">Ouvrir mon espace</Link>
           ) : (
             <>
-              <NavLink to="/" end>{t('nav.accueil')}</NavLink>
-              <NavLink to="/connexion">{t('nav.connexion')}</NavLink>
-              <Link className="btn" to="/inscription">{t('nav.inscription')}</Link>
+              <Link className="btn btn-secondary hide-mobile-inline" to="/inscription">{t('nav.inscription')}</Link>
+              <Link className="btn" to="/connexion"><Icon name="user" size={18} /> {t('nav.connexion')}</Link>
             </>
           )}
-        </nav>
-        <div className="tools">
-          <UrgencePill court />
-          <BoutonLectureFacile />
-          <span className="hide-mobile"><TailleTexte /></span>
-          <BoutonTheme />
           <button type="button" className="btn btn-ghost icon-btn menu-toggle" aria-expanded={ouvert} aria-controls="nav-principale"
-            aria-label="Menu" onClick={() => setOuvert(!ouvert)}>
+            aria-label="Menu des sections" onClick={() => setOuvert(!ouvert)}>
             <Icon name="menu" />
           </button>
         </div>
