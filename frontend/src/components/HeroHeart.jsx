@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { usePrefs } from '../context/PrefsContext.jsx'
 import { ZONES } from '../lib/coeur.js'
 import EcgLine from './EcgLine.jsx'
@@ -170,12 +170,33 @@ export function HeartStage({ bpm = null, legende = true, controles = true, class
   )
 }
 
-/** Visuel de l'accueil public : le même cœur, sur fond bleu nuit, avec le tracé ECG lumineux. */
+export const IMAGE_COEUR_FLOTTANT = '/images/coeur-flottant.webp'
+const RATIO_COEUR = 406 / 604
+const CoeurFlottant3D = lazy(() => import('./CoeurFlottant3D.jsx'))
+
+/**
+ * Visuel de l'accueil public : le cœur détouré flotte librement sur le fond de la page, sans cadre.
+ * Three.js (relief, rotation lente, anneaux, particules, socle, parallaxe) quand c'est possible ;
+ * sinon, en Lecture facile ou avec « réduire les animations », la même illustration, immobile.
+ */
 export default function HeroHeart() {
   const { prefs } = usePrefs()
+  const [webgl] = useState(() => peutAfficher3D({ easy: false }))
+  const [echec, setEchec] = useState(false)
+  const [pret, setPret] = useState(false)
+  const trois = webgl && !prefs.easy && !echec
+  useEffect(() => { if (!trois) setPret(false) }, [trois])
   return (
-    <div className="hero-visual">
-      <HeartStage legende={false} />
+    <div className="hero-visual coeur-libre" data-3d={trois && pret ? 'pret' : 'non'} role="img"
+      aria-label="Illustration : cœur anatomique rouge et bleu flottant au-dessus d’un socle holographique, entouré d’anneaux cyan">
+      <span className="coeur-libre-halo" aria-hidden="true" />
+      <span className="coeur-libre-socle" aria-hidden="true" />
+      <img className="coeur-libre-img" src={IMAGE_COEUR_FLOTTANT} alt="" width="406" height="604" decoding="async" />
+      {trois && (
+        <Suspense fallback={null}>
+          <CoeurFlottant3D src={IMAGE_COEUR_FLOTTANT} ratio={RATIO_COEUR} onPret={() => setPret(true)} onErreur={() => setEchec(true)} />
+        </Suspense>
+      )}
       <EcgLine anime={!prefs.easy} />
     </div>
   )
