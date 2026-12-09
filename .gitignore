@@ -31,4 +31,3 @@ frontend/playwright-report/
 backend/storage_e2e/
 backend/storage_e2e_pw/
 frontend/e2e/.auth/
-frontend/dist-prototype-d/
