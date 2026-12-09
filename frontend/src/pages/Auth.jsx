@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import EcgLine from '../components/EcgLine.jsx'
-import Icon from '../components/Icon.jsx'
+import Icon, { Logo } from '../components/Icon.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 function Aside() {
   return (
     <aside className="auth-aside ecg-paper">
+      <span className="row" style={{ gap: 10, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.4rem' }}><Logo size={40} uid="auth" /> CorIA</span>
       <span className="eyebrow">Votre santé, votre parcours</span>
       <h2>Un cœur. Une histoire. Votre espace.</h2>
       <ul className="stack" style={{ listStyle: 'none', padding: 0 }}>

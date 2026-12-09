@@ -29,11 +29,11 @@ export default function Journal() {
   const basculer = (c) => setF({ ...f, contexte: f.contexte.includes(c) ? f.contexte.filter((x) => x !== c) : [...f.contexte, c] })
 
   return (
-    <div className="container page stack" style={{ maxWidth: 900 }}>
-      <div className="page-head"><div><h1>Journal de symptômes</h1><p>Notez rapidement ce que vous ressentez : cela alimente votre chronologie et la fiche pour votre médecin.</p></div></div>
+    <div className="stack" style={{ maxWidth: 980 }}>
+      <div className="page-head"><div><h1>Journal des symptômes</h1><p>Notez rapidement ce que vous ressentez : cela alimente votre chronologie et la fiche pour votre médecin.</p></div></div>
       <div className="alert alert-danger"><Icon name="alert" /><p>Douleur dans la poitrine, malaise ou essoufflement important : n’écrivez pas, <a href="tel:190"><strong>appelez le 190</strong></a>.</p></div>
       <form className="card stack" onSubmit={ajouter} aria-labelledby="nouveau">
-        <h2 id="nouveau">Nouveau symptôme</h2>
+        <div className="card-head"><h2 id="nouveau"><span className="ico"><Icon name="plus" size={20} /></span> Nouveau symptôme</h2></div>
         <fieldset>
           <legend>Type</legend>
           <div className="chips">{TYPES.map((t) => <button key={t} type="button" className="chip" aria-pressed={f.type === t} onClick={() => setF({ ...f, type: t })}>{t}</button>)}</div>
@@ -56,12 +56,12 @@ export default function Journal() {
         <p role="status" className="small" style={{ color: 'var(--success)', minHeight: '1.5em', margin: 0 }}>{msg}</p>
         <div><button type="submit" className="btn btn-lg">Enregistrer</button></div>
       </form>
-      <section className="stack" aria-labelledby="hist">
-        <h2 id="hist">Mes entrées</h2>
-        {liste.length === 0 && <p className="muted">Aucune entrée.</p>}
-        <ul style={{ listStyle: 'none', padding: 0 }} className="stack">
+      <section className="card" aria-labelledby="hist">
+        <div className="card-head"><h2 id="hist"><span className="ico"><Icon name="book" size={20} /></span> Mes entrées</h2></div>
+        {liste.length === 0 && <div className="empty"><span className="ico"><Icon name="book" size={28} /></span><strong>Aucune entrée</strong><span>Vos symptômes notés apparaîtront ici.</span></div>}
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }} className="stack-sm">
           {liste.map((s) => (
-            <li key={s.id} className="card row" style={{ justifyContent: 'space-between' }}>
+            <li key={s.id} className="rec-item" style={{ justifyContent: 'space-between' }}>
               <span><strong>{s.type}</strong> · {s.intensite}/10 · {s.contexte.map((c) => CONTEXTES[c] ?? c).join(', ') || 'sans contexte'}
                 <br /><span className="small muted">{dateLongue(s.created_at)}{s.note ? ` — ${s.note}` : ''}</span></span>
               <button type="button" className="btn btn-ghost icon-btn" aria-label={`Supprimer l’entrée ${s.type} du ${dateLongue(s.created_at)}`} onClick={() => setASupprimer(s.id)}><Icon name="trash" /></button>

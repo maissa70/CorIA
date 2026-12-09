@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 
 const DUREE = 10 // s
 const AMPL = 1.6 // ± mV par ligne
-const COULEUR_ONDE = { P: '#1b6e3a', QRS: '#0b4f8a', ST: '#687684', T: '#6b2fa0' }
+const COULEUR_ONDE = { P: '#0E9FB8', QRS: '#2563EB', ST: '#64748B', T: '#8B5CF6' }
 const MENTION = 'Influence numérique, pas une localisation médicale.'
 
 function quantile(valeurs, q) {
@@ -34,8 +34,12 @@ export default function EcgViewer({ signal, leads, carte = null, ondes = [], seg
   const [voirChaleur, setVoirChaleur] = useState(!!carte)
   const [voirOndes, setVoirOndes] = useState(false)
   const [bulle, setBulle] = useState(null)
+  const [curseur, setCurseur] = useState(null)
+  const [lecture, setLecture] = useState(false)
+  const [vitesse, setVitesse] = useState(1)
   const zone = useRef(null)
   const drag = useRef(null)
+  const uid = useId().replace(/:/g, '')
 
   const indices = mode === '12' ? leads.map((_, i) => i) : [Number(mode)]
   const hLigne = mode === '12' ? hauteurLigne : 300
@@ -53,10 +57,40 @@ export default function EcgViewer({ signal, leads, carte = null, ondes = [], seg
   }
   const deplacer = (dt) => setX0((x) => borner(x + dt, span))
 
+  // Lecture : la fenêtre défile dans le temps (1× = temps réel), puis s'arrête à la fin du tracé.
+  useEffect(() => {
+    if (!lecture) return undefined
+    let dernier = performance.now(), id
+    const pas = (t) => {
+      const dt = (t - dernier) / 1000
+      dernier = t
+      let fin = false
+      setX0((x) => { const n = x + dt * vitesse; if (n >= DUREE - span) { fin = true; return DUREE - span } return n })
+      if (fin) setLecture(false)
+      else id = requestAnimationFrame(pas)
+    }
+    id = requestAnimationFrame(pas)
+    return () => cancelAnimationFrame(id)
+  }, [lecture, vitesse, span])
+  const basculerLecture = () => {
+    if (lecture) { setLecture(false); return }
+    if (span >= DUREE) { setSpan(2.5); setX0(0) } else if (x0 >= DUREE - span - 0.01) setX0(0)
+    setLecture(true)
+  }
+  const mesurer = (e) => {
+    const svg = e.currentTarget.getBoundingClientRect()
+    const px = e.clientX - svg.left
+    const t = x0 + (px / svg.width) * span
+    const i = Math.round(t * 100)
+    const v = indices.length === 1 ? signal[indices[0]]?.[i] : null
+    setCurseur({ px: 44 + px, t, v })
+  }
+
   const surPointeur = {
     onPointerDown: (e) => { drag.current = { x: e.clientX, x0 }; e.currentTarget.setPointerCapture(e.pointerId) },
     onPointerMove: (e) => {
       if (!drag.current) return
+      setLecture(false)
       const larg = zone.current?.clientWidth || 1
       setX0(borner(drag.current.x0 - ((e.clientX - drag.current.x) / larg) * span, span))
     },
@@ -90,7 +124,15 @@ export default function EcgViewer({ signal, leads, carte = null, ondes = [], seg
           {ondes.length > 0 && (
             <label className="check" style={{ minHeight: 0 }}><input type="checkbox" checked={voirOndes} onChange={(e) => setVoirOndes(e.target.checked)} /> Ondes P / QRS / ST / T</label>
           )}
-          <span className="small muted" aria-live="polite">{x0.toFixed(1)} s – {(x0 + span).toFixed(1)} s</span>
+          <span className="sep" aria-hidden="true" />
+          <button type="button" className="btn btn-ghost btn-sm" onClick={basculerLecture} aria-pressed={lecture}>
+            <Icon name={lecture ? 'pause' : 'play'} size={18} /> {lecture ? 'Pause' : 'Lecture'}
+          </button>
+          <label className="sr-only" htmlFor={`vitesse-${uid}`}>Vitesse de lecture</label>
+          <select id={`vitesse-${uid}`} className="input" style={{ width: 'auto', minHeight: 40, padding: '4px 10px' }} value={vitesse} onChange={(e) => setVitesse(Number(e.target.value))}>
+            <option value={0.5}>0,5×</option><option value={1}>1×</option><option value={2}>2×</option>
+          </select>
+          <span className="small muted num" aria-live="polite">{x0.toFixed(1)} s – {(x0 + span).toFixed(1)} s</span>
         </div>
       )}
       <div ref={zone} className="ecg-canvas" style={{ display: 'grid', gridTemplateColumns: '44px 1fr' }} {...(compact ? {} : surPointeur)}
@@ -109,17 +151,18 @@ export default function EcgViewer({ signal, leads, carte = null, ondes = [], seg
           ))}
         </div>
         <svg viewBox={`${x0} ${-AMPL} ${span} ${2 * AMPL * indices.length}`} preserveAspectRatio="none" width="100%" height={hTotal}
+          onPointerMove={compact ? undefined : mesurer} onPointerLeave={() => setCurseur(null)}
           className="ecg-paper" role="img" aria-label={`${titre} : ${indices.length === 12 ? '12 dérivations' : `dérivation ${leads[indices[0]]}`}, de ${x0.toFixed(1)} à ${(x0 + span).toFixed(1)} secondes`}>
           <defs>
-            <pattern id="petit" width="0.04" height="0.1" patternUnits="userSpaceOnUse">
+             <pattern id={`petit-${uid}`} width="0.04" height="0.1" patternUnits="userSpaceOnUse">
               <path d="M0.04 0H0V0.1" fill="none" stroke="var(--ecg-grid-minor)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             </pattern>
-            <pattern id="grand" width="0.2" height="0.5" patternUnits="userSpaceOnUse" y={-AMPL}>
-              <rect width="0.2" height="0.5" fill="url(#petit)" />
+             <pattern id={`grand-${uid}`} width="0.2" height="0.5" patternUnits="userSpaceOnUse" y={-AMPL}>
+              <rect width="0.2" height="0.5" fill={`url(#petit-${uid})`} />
               <path d="M0.2 0H0V0.5" fill="none" stroke="var(--ecg-grid-major)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             </pattern>
           </defs>
-          <rect x="0" y={-AMPL} width={DUREE} height={2 * AMPL * indices.length} fill="url(#grand)" />
+          <rect x="0" y={-AMPL} width={DUREE} height={2 * AMPL * indices.length} fill={`url(#grand-${uid})`} />
           {voirOndes && ondesUniques.map((o, k) => (
             <rect key={`o${k}`} x={o.debut_s} width={o.fin_s - o.debut_s} y={-AMPL} height={2 * AMPL * indices.length}
               fill={COULEUR_ONDE[o.onde]} opacity={o.estime ? 0.06 : 0.12} />
@@ -127,7 +170,7 @@ export default function EcgViewer({ signal, leads, carte = null, ondes = [], seg
           {indices.map((i, r) => (
             <g key={i} transform={`translate(0 ${r * 2 * AMPL})`}>
               {voirChaleur && chaleur?.[i].map((b) => (
-                <rect key={b.t} x={b.t} width="0.05" y={-AMPL} height={2 * AMPL} fill="#e8590c" opacity={0.08 + 0.6 * b.v} />
+                <rect key={b.t} x={b.t} width="0.05" y={-AMPL} height={2 * AMPL} fill="#F59E0B" opacity={0.08 + 0.6 * b.v} />
               ))}
               <line x1="0" x2={DUREE} y1={AMPL} y2={AMPL} stroke="var(--border)" vectorEffect="non-scaling-stroke" />
               <polyline points={points[i]} fill="none" stroke="var(--ecg-trace)" strokeWidth="1.3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
@@ -135,13 +178,18 @@ export default function EcgViewer({ signal, leads, carte = null, ondes = [], seg
           ))}
           {voirChaleur && segments.map((s, k) => (
             <rect key={`s${k}`} x={s.debut_s} width={s.fin_s - s.debut_s} y={-AMPL} height={2 * AMPL * indices.length}
-              fill="transparent" stroke="#b3121f" strokeWidth="2" strokeDasharray="6 4" vectorEffect="non-scaling-stroke"
+              fill="transparent" stroke="#D97706" strokeWidth="2" strokeDasharray="6 4" vectorEffect="non-scaling-stroke"
               tabIndex={0} role="button" aria-label={`Zone influente ${k + 1}, de ${s.debut_s.toFixed(1)} à ${s.fin_s.toFixed(1)} s. ${MENTION}`}
               style={{ cursor: 'help' }}
               onPointerEnter={(e) => afficherBulle(s, e)} onPointerLeave={() => setBulle(null)}
               onFocus={(e) => afficherBulle(s, e)} onBlur={() => setBulle(null)} />
           ))}
         </svg>
+        {curseur && !drag.current && (
+          <div className="ecg-cursor" style={{ left: curseur.px }} aria-hidden="true">
+            <span>{curseur.t.toFixed(2)} s{curseur.v != null ? ` · ${curseur.v.toFixed(2)} mV` : ''}</span>
+          </div>
+        )}
         {bulle && (
           <div className="ecg-tooltip" style={{ left: 44 + bulle.x, top: bulle.y }} role="tooltip">
             <strong>Le modèle a surtout regardé cette zone</strong>
@@ -155,8 +203,8 @@ export default function EcgViewer({ signal, leads, carte = null, ondes = [], seg
       {!compact && (
         <figcaption className="legend">
           <span><span className="swatch" style={{ background: 'repeating-linear-gradient(90deg, var(--ecg-grid-major) 0 1px, transparent 1px 5px)' }} /> Papier : 0,2 s × 0,5 mV par grand carreau</span>
-          {carte && <span><span className="swatch" style={{ background: 'linear-gradient(90deg, rgba(232,89,12,.1), rgba(232,89,12,.7))' }} /> Plus la zone est foncée, plus elle a influencé le modèle</span>}
-          {carte && <span><span className="swatch" style={{ border: '2px dashed #b3121f' }} /> Encadré pointillé : zone la plus influente (survolez ou tabulez)</span>}
+          {carte && <span><span className="swatch" style={{ background: 'linear-gradient(90deg, rgba(245,158,11,.12), rgba(245,158,11,.75))' }} /> Plus la zone est foncée, plus elle a influencé le modèle</span>}
+          {carte && <span><span className="swatch" style={{ border: '2px dashed #D97706' }} /> Encadré pointillé : zone la plus influente (survolez ou tabulez)</span>}
           {voirOndes && Object.entries(COULEUR_ONDE).map(([k, c]) => <span key={k}><span className="swatch" style={{ background: c, opacity: 0.4 }} /> {k}</span>)}
           {carte && <span><Icon name="info" size={16} /> {MENTION}</span>}
         </figcaption>

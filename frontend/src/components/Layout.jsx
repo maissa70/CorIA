@@ -1,74 +1,98 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { usePrefs } from '../context/PrefsContext.jsx'
+import { useMedia, usePrefs } from '../context/PrefsContext.jsx'
 import { dateCourte } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import ConfirmDialog from './ConfirmDialog.jsx'
-import Icon from './Icon.jsx'
+import Icon, { Logo } from './Icon.jsx'
 
-export function EmergencyBar() {
+/** Entrées de la navigation de l'espace patient (même ordre partout). */
+export const NAV = [
+  { to: '/espace', label: 'Accueil', icon: 'home', end: true },
+  { to: '/espace/assistant', label: 'Assistant IA', icon: 'chat' },
+  { to: '/espace/ecg', label: 'Analyse ECG', icon: 'pulse', badge: true },
+  { to: '/espace/suivi', label: 'Mon suivi', icon: 'calendar' },
+  { to: '/espace/chronologie', label: 'Historique', icon: 'history' },
+  { to: '/espace/rapports', label: 'Rapports', icon: 'report' },
+  { to: '/espace/profil', label: 'Paramètres', icon: 'settings' },
+]
+
+export function UrgencePill({ court = false }) {
   return (
-    <div className="emergency-bar" role="region" aria-label="Urgence">
-      <div className="container">
-        <span><Icon name="alert" size={18} style={{ display: 'inline', verticalAlign: '-3px' }} /> {t('urgence.bandeau')}</span>
-        <a href="tel:190"><Icon name="phone" size={18} /> {t('urgence.appeler')}</a>
-      </div>
+    <a className="urgence-pill" href="tel:190" aria-label="Urgence : appeler le 190">
+      <Icon name="phone" size={18} /> {court ? '190' : t('urgence.appeler')}
+    </a>
+  )
+}
+
+function BoutonTheme() {
+  const { prefs, set } = usePrefs()
+  const sombre = prefs.theme === 'dark'
+  return (
+    <button type="button" className="btn btn-ghost icon-btn topbar-btn" aria-pressed={sombre} aria-label={t('prefs.theme')}
+      title={sombre ? 'Passer en mode clair' : 'Passer en mode sombre'} onClick={() => set('theme', sombre ? 'light' : 'dark')}>
+      <Icon name={sombre ? 'sun' : 'moon'} />
+    </button>
+  )
+}
+
+function BoutonLectureFacile({ texte = true }) {
+  const { prefs, toggle } = usePrefs()
+  return (
+    <button type="button" className={`btn btn-ghost topbar-btn easy-btn ${texte ? '' : 'icon-btn'}`} aria-pressed={prefs.easy} onClick={() => toggle('easy')}
+      data-testid="toggle-easy" aria-label={t('prefs.lectureFacile')} title={t('prefs.lectureFacile')}>
+      <Icon name="eye" /> {texte && <span className="label-txt">{t('prefs.lectureFacile')}</span>}
+    </button>
+  )
+}
+
+export function TailleTexte() {
+  const { prefs, set } = usePrefs()
+  return (
+    <div className="segmented hide-easy" role="group" aria-label={t('prefs.taille')}>
+      <button type="button" aria-pressed={prefs.text === 'small'} onClick={() => set('text', 'small')} aria-label={t('prefs.petit')}>A-</button>
+      <button type="button" aria-pressed={prefs.text === 'normal'} onClick={() => set('text', 'normal')} aria-label={t('prefs.normal')}>A</button>
+      <button type="button" aria-pressed={prefs.text === 'large'} onClick={() => set('text', 'large')} aria-label={t('prefs.grand')}>A+</button>
     </div>
   )
 }
 
-function PrefsTools() {
-  const { prefs, set, toggle } = usePrefs()
-  return (
-    <div className="tools">
-      <button type="button" className="btn btn-ghost icon-btn" aria-pressed={prefs.easy} onClick={() => toggle('easy')} data-testid="toggle-easy" aria-label={t('prefs.lectureFacile')}>
-        <Icon name="eye" /> <span>{t('prefs.lectureFacile')}</span>
-      </button>
-      <div className="segmented hide-easy" role="group" aria-label={t('prefs.taille')}>
-        <button type="button" aria-pressed={prefs.text === 'small'} onClick={() => set('text', 'small')} aria-label={t('prefs.petit')}>A-</button>
-        <button type="button" aria-pressed={prefs.text === 'normal'} onClick={() => set('text', 'normal')} aria-label={t('prefs.normal')}>A</button>
-        <button type="button" aria-pressed={prefs.text === 'large'} onClick={() => set('text', 'large')} aria-label={t('prefs.grand')}>A+</button>
-      </div>
-      <button type="button" className="btn btn-ghost icon-btn" aria-pressed={prefs.theme === 'dark'}
-        onClick={() => set('theme', prefs.theme === 'dark' ? 'light' : 'dark')} aria-label={t('prefs.theme')}>
-        <Icon name={prefs.theme === 'dark' ? 'sun' : 'moon'} />
-      </button>
-    </div>
-  )
-}
-
-function Header() {
-  const { user, demande, deconnexion } = useAuth()
+/** Ferme un menu au clic extérieur ou avec Échap. */
+function usePopover() {
   const [ouvert, setOuvert] = useState(false)
-  const nav = useNavigate()
+  const ref = useRef(null)
   const loc = useLocation()
   useEffect(() => setOuvert(false), [loc.pathname])
-  const enAttente = demande?.statut === 'en_attente'
+  useEffect(() => {
+    if (!ouvert) return undefined
+    const clic = (e) => { if (ref.current && !ref.current.contains(e.target)) setOuvert(false) }
+    const echap = (e) => { if (e.key === 'Escape') setOuvert(false) }
+    document.addEventListener('pointerdown', clic)
+    document.addEventListener('keydown', echap)
+    return () => { document.removeEventListener('pointerdown', clic); document.removeEventListener('keydown', echap) }
+  }, [ouvert])
+  return { ouvert, setOuvert, ref }
+}
+
+export const initiales = (u) => (u?.display_name || u?.email || '?').trim().slice(0, 1).toUpperCase()
+
+/* ---------------------------------------------------------------- Espace public */
+
+function EnTetePublic() {
+  const { user } = useAuth()
+  const [ouvert, setOuvert] = useState(false)
+  const loc = useLocation()
+  useEffect(() => setOuvert(false), [loc.pathname])
   return (
-    <header className={`site-header ${user ? 'header-app' : ''}`}>
+    <header className="public-header">
       <div className="container">
         <Link className="brand" to={user ? '/espace' : '/'}>
-          <span className="brand-mark"><Icon name="heart" size={22} /></span> CorIA
+          <span className="brand-mark"><Logo uid="pub" /></span> <span>CorIA</span>
         </Link>
-        <button type="button" className="btn btn-ghost icon-btn menu-toggle" aria-expanded={ouvert} aria-controls="nav-principale" onClick={() => setOuvert(!ouvert)}>
-          <Icon name="menu" /> Menu
-        </button>
         <nav id="nav-principale" className="nav" data-open={ouvert} aria-label="Navigation principale">
           {user ? (
-            <>
-              <NavLink to="/espace" end><Icon name="heart" size={18} /> {t('nav.dashboard')}</NavLink>
-              <NavLink to="/espace/assistant"><Icon name="chat" size={18} /> {t('nav.assistant')}</NavLink>
-              <NavLink to="/espace/ecg/import">
-                <Icon name="pulse" size={18} /> {t('nav.ecg')}
-                {enAttente && <span className="nav-badge" aria-label="ECG en attente" data-testid="badge-ecg">1</span>}
-              </NavLink>
-              <NavLink to="/espace/journal" className="hide-easy"><Icon name="book" size={18} /> {t('nav.journal')}</NavLink>
-              <NavLink to="/espace/chronologie" className="hide-easy"><Icon name="clock" size={18} /> {t('nav.chronologie')}</NavLink>
-              <NavLink to="/espace/urgence"><Icon name="phone" size={18} /> {t('nav.fiche')}</NavLink>
-              <NavLink to="/espace/profil"><Icon name="user" size={18} /> {t('nav.profil')}</NavLink>
-              <button type="button" className="btn btn-ghost" onClick={async () => { nav('/'); await deconnexion() }}>{t('nav.deconnexion')}</button>
-            </>
+            <Link className="btn" to="/espace">Ouvrir mon espace</Link>
           ) : (
             <>
               <NavLink to="/" end>{t('nav.accueil')}</NavLink>
@@ -77,9 +101,212 @@ function Header() {
             </>
           )}
         </nav>
-        <PrefsTools />
+        <div className="tools">
+          <UrgencePill court />
+          <BoutonLectureFacile />
+          <span className="hide-mobile"><TailleTexte /></span>
+          <BoutonTheme />
+          <button type="button" className="btn btn-ghost icon-btn menu-toggle" aria-expanded={ouvert} aria-controls="nav-principale"
+            aria-label="Menu" onClick={() => setOuvert(!ouvert)}>
+            <Icon name="menu" />
+          </button>
+        </div>
       </div>
     </header>
+  )
+}
+
+function CadrePublic() {
+  return (
+    <>
+      <a className="skip-link" href="#contenu">Aller au contenu</a>
+      <EnTetePublic />
+      <main id="contenu" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        <div className="container row between">
+          <span>{t('commun.nonDiagnostic')} En cas d'urgence : <a href="tel:190">190</a>.</span>
+          <span>Projet de recherche CorIA · <Link to="/#confidentialite">Confidentialité</Link></span>
+        </div>
+      </footer>
+    </>
+  )
+}
+
+/* ---------------------------------------------------------------- Espace patient */
+
+function LienNav({ item, mini, enAttente }) {
+  return (
+    <NavLink to={item.to} end={item.end} className="side-link" title={mini ? item.label : undefined}>
+      <span className="side-ico"><Icon name={item.icon} /></span>
+      <span className={mini ? 'sr-only' : 'side-label'}>{item.label}</span>
+      {item.badge && enAttente && <span className="nav-badge" aria-label="ECG en attente" data-testid="badge-ecg">1</span>}
+    </NavLink>
+  )
+}
+
+function BarreLaterale() {
+  const { user, demande, deconnexion } = useAuth()
+  const { prefs, toggle } = usePrefs()
+  const nav = useNavigate()
+  const etroit = !useMedia('(min-width: 1200px)')
+  const mini = prefs.mini || etroit
+  const enAttente = demande?.statut === 'en_attente'
+  return (
+    <aside className="sidebar" data-mini={mini} aria-label="Barre latérale">
+      <Link to="/espace" className="side-brand" aria-label={mini ? 'CorIA, accueil de mon espace' : undefined}>
+        <Logo size={mini ? 40 : 48} uid="side" />
+        {!mini && <span className="side-brand-txt"><strong>CorIA</strong><small>Comprendre. Suivre. Prendre soin.</small></span>}
+      </Link>
+      <nav aria-label="Navigation principale" className="side-nav">
+        {NAV.map((item) => <LienNav key={item.to} item={item} mini={mini} enAttente={enAttente} />)}
+      </nav>
+      {!mini && (
+        <div className="side-deco" aria-hidden="true">
+          <svg viewBox="0 0 240 80" preserveAspectRatio="none"><path d="M0 44h70l8-14 10 30 12-50 10 44 6-10h124" /></svg>
+        </div>
+      )}
+      <div className="side-bottom">
+        <Link to="/espace/profil" className="side-profile" title={mini ? 'Mon profil' : undefined}>
+          <span className="avatar-sm" aria-hidden="true">{initiales(user)}</span>
+          <span className={mini ? 'sr-only' : 'side-profile-txt'}>
+            <strong>{user?.display_name || 'Mon profil'}</strong>
+            <small>Patient · mon profil</small>
+          </span>
+        </Link>
+        <Link to="/espace/urgence" className="side-link side-link-sm" title={mini ? t('nav.fiche') : undefined}>
+          <span className="side-ico"><Icon name="shieldCheck" /></span>
+          <span className={mini ? 'sr-only' : 'side-label'}>{t('nav.fiche')}</span>
+        </Link>
+        <button type="button" className="side-link side-link-sm side-logout" onClick={async () => { nav('/'); await deconnexion() }}
+          title={mini ? t('nav.deconnexion') : undefined}>
+          <span className="side-ico"><Icon name="logout" /></span>
+          <span className={mini ? 'sr-only' : 'side-label'}>{t('nav.deconnexion')}</span>
+        </button>
+        {!etroit && (
+          <button type="button" className="side-collapse" onClick={() => toggle('mini')} aria-pressed={!!prefs.mini}
+            aria-label={prefs.mini ? 'Déplier la barre latérale' : 'Réduire la barre latérale'} title={prefs.mini ? 'Déplier' : 'Réduire'}>
+            <Icon name="sidebar" size={20} />
+          </button>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+function Notifications() {
+  const { demande } = useAuth()
+  const { ouvert, setOuvert, ref } = usePopover()
+  const liste = demande?.statut === 'en_attente'
+    ? [{ id: 'demande', icon: 'pulse', titre: 'Votre ECG est attendu', texte: `Demandé le ${dateCourte(demande.created_at)}. Importez-le dès qu’il est prêt.`, lien: '/espace/ecg/import' }]
+    : []
+  return (
+    <div className="popover-wrap" ref={ref}>
+      <button type="button" className="btn btn-ghost icon-btn topbar-btn" aria-expanded={ouvert}
+        aria-label={`Notifications${liste.length ? ` : ${liste.length} nouvelle` : ''}`} onClick={() => setOuvert(!ouvert)}>
+        <Icon name="bell" />
+        {liste.length > 0 && <span className="notif-dot" aria-hidden="true" />}
+      </button>
+      {ouvert && (
+        <div className="popover popover-notifs" role="region" aria-label="Notifications">
+          <strong className="popover-title">Notifications</strong>
+          {liste.length === 0 ? (
+            <p className="muted small" style={{ margin: 0 }}>Aucune nouvelle notification.</p>
+          ) : liste.map((n) => (
+            <Link key={n.id} to={n.lien} className="notif-item">
+              <span className="ico"><Icon name={n.icon} size={20} /></span>
+              <span><strong>{n.titre}</strong><br /><span className="small muted">{n.texte}</span></span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function MenuUtilisateur() {
+  const { user } = useAuth()
+  const { ouvert, setOuvert, ref } = usePopover()
+  return (
+    <div className="popover-wrap" ref={ref}>
+      <button type="button" className="user-btn" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)} aria-label={`${user?.display_name || user?.email || 'Mon'} : menu du compte`}>
+        <span className="avatar-sm" aria-hidden="true">{initiales(user)}</span>
+        <span className="user-btn-txt hide-mobile">{user?.display_name || user?.email}</span>
+        <Icon name="chevronDown" size={18} />
+      </button>
+      {ouvert && (
+        <div className="popover popover-user" role="region" aria-label="Compte et affichage">
+          <div className="popover-id">
+            <strong>{user?.display_name || 'Mon compte'}</strong>
+            <span className="small muted">{user?.email}</span>
+          </div>
+          <Link to="/espace/profil" className="menu-item"><Icon name="user" size={20} /> Mon profil</Link>
+          <Link to="/espace/urgence" className="menu-item"><Icon name="shieldCheck" size={20} /> {t('nav.fiche')}</Link>
+          <div className="menu-sep" />
+          <span className="small muted">{t('prefs.taille')}</span>
+          <TailleTexte />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function BarreHaute({ mobile }) {
+  return (
+    <header className="topbar">
+      {mobile && (
+        <Link to="/espace" className="brand brand-sm" aria-label="CorIA, accueil de mon espace">
+          <span className="brand-mark"><Logo size={34} uid="top" /></span> <span>CorIA</span>
+        </Link>
+      )}
+      <div className="topbar-actions">
+        <UrgencePill court={mobile} />
+        <BoutonLectureFacile texte={false} />
+        <BoutonTheme />
+        <Notifications />
+        <MenuUtilisateur />
+      </div>
+    </header>
+  )
+}
+
+function NavMobile() {
+  const { demande, deconnexion } = useAuth()
+  const [plus, setPlus] = useState(false)
+  const loc = useLocation()
+  const nav = useNavigate()
+  useEffect(() => setPlus(false), [loc.pathname])
+  const enAttente = demande?.statut === 'en_attente'
+  const courts = { '/espace': 'Accueil', '/espace/assistant': 'Assistant', '/espace/ecg': 'ECG', '/espace/suivi': 'Suivi' }
+  return (
+    <>
+      <nav className="bottom-nav" aria-label="Navigation principale">
+        {NAV.slice(0, 4).map((item) => (
+          <NavLink key={item.to} to={item.to} end={item.end} className="bottom-link">
+            <Icon name={item.icon} />
+            <span>{courts[item.to]}</span>
+            {item.badge && enAttente && <span className="nav-badge" aria-label="ECG en attente" data-testid="badge-ecg">1</span>}
+          </NavLink>
+        ))}
+        <button type="button" className="bottom-link" aria-expanded={plus} aria-controls="nav-plus" onClick={() => setPlus(!plus)}>
+          <Icon name="dots" /><span>Plus</span>
+        </button>
+      </nav>
+      {plus && (
+        <div className="sheet-backdrop" onClick={() => setPlus(false)}>
+          <div id="nav-plus" className="sheet" role="dialog" aria-label="Plus de rubriques" onClick={(e) => e.stopPropagation()}>
+            {NAV.slice(4).map((item) => (
+              <NavLink key={item.to} to={item.to} className="menu-item"><Icon name={item.icon} size={20} /> {item.label}</NavLink>
+            ))}
+            <NavLink to="/espace/urgence" className="menu-item"><Icon name="shieldCheck" size={20} /> {t('nav.fiche')}</NavLink>
+            <button type="button" className="menu-item" onClick={async () => { nav('/'); await deconnexion() }}>
+              <Icon name="logout" size={20} /> {t('nav.deconnexion')}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -100,23 +327,28 @@ function RappelDemande() {
   )
 }
 
+function CadreEspace() {
+  const loc = useLocation()
+  const large = useMedia('(min-width: 900px)')
+  return (
+    <div className="app">
+      <a className="skip-link" href="#contenu">Aller au contenu</a>
+      {large && <BarreLaterale />}
+      <div className="app-main">
+        <BarreHaute mobile={!large} />
+        <main id="contenu" tabIndex={-1} className="app-content">
+          {/* clé par section : /espace/assistant → /espace/assistant/:id ne remonte pas la page (saisie conservée) */}
+          <div key={loc.pathname.split('/').slice(0, 3).join('/')} className="page-anim"><Outlet /></div>
+        </main>
+      </div>
+      {!large && <NavMobile />}
+      <RappelDemande />
+    </div>
+  )
+}
+
 export default function Layout() {
   const { user } = useAuth()
-  return (
-    <>
-      <a className="skip-link" href="#contenu">Aller au contenu</a>
-      <EmergencyBar />
-      <Header />
-      {user && <RappelDemande />}
-      <main id="contenu" tabIndex={-1}>
-        <Outlet />
-      </main>
-      <footer className="site-footer">
-        <div className="container row" style={{ justifyContent: 'space-between' }}>
-          <span>{t('commun.nonDiagnostic')} En cas d'urgence : <a href="tel:190">190</a>.</span>
-          <span>Projet de recherche CorIA · <Link to="/#confidentialite">Confidentialité</Link></span>
-        </div>
-      </footer>
-    </>
-  )
+  const loc = useLocation()
+  return user && loc.pathname.startsWith('/espace') ? <CadreEspace /> : <CadrePublic />
 }

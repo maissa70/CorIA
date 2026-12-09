@@ -1,42 +1,88 @@
-// Pictogrammes SVG maison (aucune dépendance). Décoratifs par défaut (aria-hidden).
+// Pictogrammes SVG maison, trait arrondi homogène (aucune dépendance). Décoratifs par défaut (aria-hidden).
 const P = {
-  heart: 'M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.4 1.1 4.3 2.4.9-1.3 2.3-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z',
-  pulse: 'M2 12h4l2-5 4 10 3-7 2 2h5',
-  chat: 'M4 5h16v11H9l-5 4V5z',
-  file: 'M6 2h8l4 4v16H6V2zm8 0v4h4',
-  upload: 'M12 16V4m0 0l-5 5m5-5l5 5M4 20h16',
-  phone: 'M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A18 18 0 013 5a2 2 0 012-2z',
-  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9a8 8 0 0116 0',
-  clock: 'M12 22a10 10 0 100-20 10 10 0 000 20zm0-15v5l3 3',
-  shield: 'M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5l8-3z',
-  info: 'M12 22a10 10 0 100-20 10 10 0 000 20zm0-11v6m0-9.5v.5',
-  alert: 'M12 3l10 18H2L12 3zm0 7v5m0 3v.5',
-  check: 'M4 12l5 5L20 6',
+  heart: 'M12 20.5s-7.6-4.6-9.5-9.3C1 7.5 3.4 4 7 4c2 0 3.6 1.1 5 2.8C13.4 5.1 15 4 17 4c3.6 0 6 3.5 4.5 7.2-1.9 4.7-9.5 9.3-9.5 9.3z',
+  pulse: 'M2 12h4l2.2-5 3.6 10 3-7 1.7 2H22',
+  chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z',
+  file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M9 13h6M9 17h4',
+  upload: 'M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
+  phone: 'M5 3h3.5l2 5-2.5 1.5a11 11 0 0 0 6.5 6.5L16 13.5l5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7.5 8.5a7.5 7.5 0 0 1 15 0',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-13v4.5l3 2',
+  shield: 'M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z',
+  shieldCheck: 'M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3zm-3.2 9 2.2 2.2 4.2-4.4',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-10v5.5M12 7.6v.4',
+  alert: 'M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17v.4',
+  check: 'M4.5 12.5l5 5L19.5 7',
+  checkCircle: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm-4-9.2 2.7 2.7L16 9.2',
   x: 'M6 6l12 12M18 6L6 18',
-  arrow: 'M5 12h14m-6-6l6 6-6 6',
-  mic: 'M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',
-  speaker: 'M4 9h4l5-4v14l-5-4H4V9zm12 0a4 4 0 010 6m2-9a8 8 0 010 12',
-  sun: 'M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8l1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
-  moon: 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
-  eye: 'M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zm11 3a3 3 0 100-6 3 3 0 000 6z',
-  menu: 'M3 6h18M3 12h18M3 18h18',
-  download: 'M12 4v12m0 0l-5-5m5 5l5-5M4 20h16',
-  trash: 'M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13',
-  book: 'M4 4h7a3 3 0 013 3v13a2 2 0 00-2-2H4V4zm16 0h-7a3 3 0 00-3 3v13a2 2 0 012-2h8V4z',
+  arrow: 'M5 12h14m-5.5-5.5L19 12l-5.5 5.5',
+  arrowLeft: 'M19 12H5m5.5-5.5L5 12l5.5 5.5',
+  chevron: 'M9 5.5 15.5 12 9 18.5',
+  chevronDown: 'M5.5 9 12 15.5 18.5 9',
+  mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
+  speaker: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5zm12 0a3.5 3.5 0 0 1 0 5m2.5-8a7.5 7.5 0 0 1 0 11',
+  sun: 'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z',
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  menu: 'M4 6.5h16M4 12h16M4 17.5h16',
+  download: 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1',
+  trash: 'M4 7h16M9.5 7V4.5h5V7m-8 0 1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7M10 11v6m4-6v6',
+  book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15zM4 20.5A2.5 2.5 0 0 0 6.5 21H20',
   compare: 'M8 3v18M16 3v18M3 8h5m8 0h5M3 16h5m8 0h5',
-  zoomIn: 'M11 19a8 8 0 100-16 8 8 0 000 16zm10 2l-4.3-4.3M11 8v6m-3-3h6',
-  zoomOut: 'M11 19a8 8 0 100-16 8 8 0 000 16zm10 2l-4.3-4.3M8 11h6',
-  cube: 'M12 2l9 5v10l-9 5-9-5V7l9-5zm0 0v20M3 7l9 5 9-5',
+  zoomIn: 'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zm10.5 3-5.2-5.2M10.5 7.5v6m-3-3h6',
+  zoomOut: 'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zm10.5 3-5.2-5.2M7.5 10.5h6',
+  cube: 'M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3L12 2.5zm0 0v19M3.5 7.3 12 12l8.5-4.7',
+  home: 'M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19v-8.5z',
+  chart: 'M4 20.5h16M7 16.5v-5m5 5V7m5 9.5v-8',
+  trend: 'M3 17l6-6 4 4 8-8m0 0h-5.5M21 7v5.5',
+  calendar: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-12zM4 10h16M8 3v4m8-4v4',
+  history: 'M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4.5H8M12 7.5V12l3 2',
+  report: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M8.5 15.5l2-2.5 2 1.5 3-3.5',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2-1.2L14.5 3h-4l-.4 2.6a7.6 7.6 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z',
+  bell: 'M6 10a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 16 6 10zm4.3 10.5a2 2 0 0 0 3.4 0',
+  logout: 'M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16.5 14.5 12 10 7.5M14.5 12H4',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zm6.5 11 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z',
+  send: 'M21 3 10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4L21 3z',
+  plus: 'M12 5v14M5 12h14',
+  play: 'M7 4.5v15l12.5-7.5L7 4.5z',
+  pause: 'M8 5v14m8-14v14',
+  ruler: 'M3 16.5 16.5 3 21 7.5 7.5 21 3 16.5zM7 12.5l2 2M10 9.5l2 2M13 6.5l2 2',
+  layers: 'M12 3 2.5 8l9.5 5 9.5-5L12 3zm-9.5 9 9.5 5 9.5-5m-19 4 9.5 5 9.5-5',
+  sidebar: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13zM9.5 4v16',
+  dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  eyeOpen: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  text: 'M4 7V5h16v2M9 19h6M12 5v14',
+  stethoscope: 'M6 3v6a4 4 0 0 0 8 0V3M10 13v2.5a4.5 4.5 0 0 0 9 0V13m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  brain: 'M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 18a3 3 0 0 0 5 1.5V5.5a3 3 0 0 0-3-1zm6 0a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3 3 0 0 1 17 18a3 3 0 0 1-5 1.5',
 }
 
-export default function Icon({ name, size = 22, title, ...rest }) {
+export default function Icon({ name, size = 22, title, strokeWidth = 1.9, ...rest }) {
   const d = P[name] ?? P.info
+  const plein = name === 'heart' && rest.fill !== 'none'
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={name === 'heart' ? 'currentColor' : 'none'}
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={plein ? 'currentColor' : 'none'}
+      stroke="currentColor" strokeWidth={name === 'dots' ? 3 : strokeWidth} strokeLinecap="round" strokeLinejoin="round"
       aria-hidden={title ? undefined : true} role={title ? 'img' : undefined} focusable="false" {...rest}>
       {title && <title>{title}</title>}
       <path d={d} />
+    </svg>
+  )
+}
+
+/** Logo CorIA : cœur lumineux traversé d'un tracé ECG. */
+export function Logo({ size = 40, uid = 'l' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={`lg-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#67DDF5" />
+          <stop offset="0.55" stopColor="#3B82F6" />
+          <stop offset="1" stopColor="#1D4ED8" />
+        </linearGradient>
+      </defs>
+      <path d="M24 41s-15-9-18.6-18.2C2.7 15.6 7.2 8 14.3 8c4 0 7.2 2.2 9.7 5.6C26.5 10.2 29.7 8 33.7 8c7.1 0 11.6 7.6 8.9 14.8C39 32 24 41 24 41z"
+        fill={`url(#lg-${uid})`} />
+      <path d="M8 24h8l2.6-5.5 4.4 11 3.4-8 2 2.5H40" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

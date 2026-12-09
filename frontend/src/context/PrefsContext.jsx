@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 // Préférences d'affichage mémorisées sur l'appareil (aucune donnée de santé).
 const PrefsContext = createContext(null)
 const CLE = 'coria.prefs'
-const DEFAUT = { easy: false, theme: 'light', text: 'normal', voix: false }
+const DEFAUT = { easy: false, theme: 'light', text: 'normal', voix: false, mini: false }
 
 function lire() {
   try {
@@ -24,10 +24,33 @@ export function PrefsProvider({ children }) {
   }, [prefs])
   const value = useMemo(() => ({
     prefs,
-    set: (k, v) => setPrefs((p) => ({ ...p, [k]: v })),
+    set: (k, v) => {
+      // changement de thème : transition douce des couleurs, sauf mouvement réduit
+      if (k === 'theme' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        const el = document.documentElement
+        el.classList.add('theme-anim')
+        setTimeout(() => el.classList.remove('theme-anim'), 600)
+      }
+      setPrefs((p) => ({ ...p, [k]: v }))
+    },
     toggle: (k) => setPrefs((p) => ({ ...p, [k]: !p[k] })),
   }), [prefs])
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
 }
 
 export const usePrefs = () => useContext(PrefsContext)
+
+/** Vrai si la requête média correspond (mise à jour en direct). */
+export function useMedia(requete) {
+  const lireMq = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(requete).matches : true)
+  const [ok, setOk] = useState(lireMq)
+  useEffect(() => {
+    if (!window.matchMedia) return undefined
+    const mq = window.matchMedia(requete)
+    const maj = () => setOk(mq.matches)
+    maj()
+    mq.addEventListener?.('change', maj)
+    return () => mq.removeEventListener?.('change', maj)
+  }, [requete])
+  return ok
+}

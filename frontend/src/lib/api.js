@@ -67,3 +67,24 @@ export async function telecharger(path, nomFichier) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
+
+/** Envoi d'un formulaire avec la progression réelle du téléversement (0 → 1). Mêmes règles que api(). */
+export function envoyerAvecProgression(path, form, onProgression) {
+  return new Promise((resoudre, rejeter) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `/api${path}`)
+    xhr.withCredentials = true
+    xhr.setRequestHeader('X-CSRF-Token', csrfToken())
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgression?.(e.loaded / e.total) }
+    xhr.upload.onload = () => onProgression?.(1)
+    xhr.onerror = () => rejeter(new ApiError(0, MESSAGES[0]))
+    xhr.onload = () => {
+      let data = null
+      try { data = JSON.parse(xhr.responseText) } catch { /* corps vide */ }
+      if (xhr.status >= 200 && xhr.status < 300) return resoudre(data)
+      if (xhr.status === 401) window.dispatchEvent(new CustomEvent('coria:unauthorized'))
+      rejeter(new ApiError(xhr.status, messageErreur(xhr.status, data)))
+    }
+    xhr.send(form)
+  })
+}

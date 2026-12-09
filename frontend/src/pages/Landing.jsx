@@ -27,7 +27,7 @@ export default function Landing() {
         <div className="container hero-grid">
           <div className="stack">
             <span className="eyebrow">Cardiologie · Intelligence artificielle expliquée</span>
-            <h1>Votre cœur, expliqué simplement.</h1>
+            <h1>Votre cœur, <span className="grad">expliqué simplement.</span></h1>
             <p className="hero-lead">
               CorIA mène avec vous une consultation d'orientation, analyse votre ECG numérique et vous montre
               ce que le modèle a regardé, en langage clair. Tout reste réuni dans votre dossier.
@@ -53,12 +53,12 @@ export default function Landing() {
               <p>Une cardiologue virtuelle vous pose les bonnes questions, une à la fois, et vous oriente : rien d'inquiétant, un ECG à faire, ou le 190 en cas d'urgence.</p>
             </article>
             <article className="card pillar">
-              <span className="pillar-icon red"><Icon name="pulse" size={28} /></span>
+              <span className="pillar-icon cyan"><Icon name="pulse" size={28} /></span>
               <h3>Analyse ECG expliquée</h3>
               <p>Importez votre ECG numérique (CSV, WFDB ou NPY). Un modèle l'analyse, mesure la fréquence et les intervalles, et montre les zones du tracé qui l'ont influencé.</p>
             </article>
             <article className="card pillar">
-              <span className="pillar-icon"><Icon name="clock" size={28} /></span>
+              <span className="pillar-icon navy"><Icon name="trend" size={28} /></span>
               <h3>Suivi et historique</h3>
               <p>Conversations, ECG, résultats et journal de symptômes dans une seule chronologie. Comparez deux ECG et préparez votre consultation.</p>
             </article>
@@ -69,12 +69,29 @@ export default function Landing() {
       <section className="section" aria-labelledby="comment">
         <div className="container stack">
           <span className="eyebrow">Comment ça marche</span>
-          <h2 id="comment">En 3 étapes</h2>
-          <ol className="how">
-            <li><h3>Parlez à CorIA</h3><p>Décrivez ce que vous ressentez. Si un signe d'urgence apparaît, CorIA vous demande immédiatement d'appeler le 190.</p></li>
-            <li><h3>Faites votre ECG</h3><p>Si un ECG est conseillé, la demande reste dans votre espace jusqu'à ce que vous l'importiez, même des jours plus tard.</p></li>
-            <li><h3>Comprenez le résultat</h3><p>Un résumé en langage simple, puis les détails si vous le souhaitez. Téléchargez le PDF pour votre médecin.</p></li>
+          <h2 id="comment">De votre ressenti au compte rendu, en 6 étapes</h2>
+          <ol className="pipeline-band">
+            <li><h3>Parlez à CorIA</h3><p className="small">Décrivez ce que vous ressentez. Un signe d'urgence ? CorIA vous demande immédiatement d'appeler le 190.</p></li>
+            <li><h3>Un ECG si utile</h3><p className="small">La demande reste dans votre espace jusqu'à l'import, même des jours plus tard.</p></li>
+            <li><h3>Contrôle qualité</h3><p className="small">Bruit, dérive, électrodes : un signal inexploitable n'est jamais interprété.</p></li>
+            <li><h3>Analyse par le modèle</h3><p className="small">12 dérivations à 100 Hz, 5 grandes catégories, seuils fixes.</p></li>
+            <li><h3>Mesures et zones</h3><p className="small">FC, PR, QRS, QTc, axe, et les zones du tracé qui ont influencé le modèle.</p></li>
+            <li><h3>Résumé et PDF</h3><p className="small">Un résumé en langage simple et un document pour votre médecin.</p></li>
           </ol>
+        </div>
+      </section>
+
+      <section className="section section-alt" aria-labelledby="quotidien">
+        <div className="container grid-2" style={{ alignItems: 'center' }}>
+          <img src="/images/personne.webp" alt="Une femme consulte CorIA sur sa tablette, installée dans son canapé." width="960" height="600" loading="lazy"
+            style={{ width: '100%', height: 'auto', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)' }} />
+          <div className="stack">
+            <span className="eyebrow">Chez vous, à votre rythme</span>
+            <h2 id="quotidien">Une consultation d'orientation, sans salle d'attente</h2>
+            <p>CorIA vous pose une question à la fois, explique chaque terme et garde tout dans votre dossier : conversations, ECG, résultats et journal de symptômes.</p>
+            <p className="small muted">CorIA prépare la rencontre avec votre médecin ; elle ne la remplace pas.</p>
+            <div><Link className="btn btn-secondary" to={cible}>{user ? 'Ouvrir mon espace' : 'Essayer CorIA'} <Icon name="arrow" /></Link></div>
+          </div>
         </div>
       </section>
 
@@ -85,7 +102,7 @@ export default function Landing() {
             <h2 id="transparence">Ce que l'IA sait faire, et ses limites</h2>
             <ul>
               <li>Le modèle reconnaît 5 grandes catégories (normal, signes d'infarctus, anomalies ST/T, troubles de conduction, hypertrophie). Rien d'autre.</li>
-              <li>Ses probabilités sont calibrées et comparées à des seuils fixes, affichés avec le résultat.</li>
+              <li>Ses sorties sont calibrées puis comparées à des seuils fixes, affichés avec le résultat. Ce ne sont pas des probabilités d'être malade.</li>
               <li>Les mesures sont approximatives (ECG ramené à 100 Hz : ±20 ms).</li>
               <li>Les zones « influentes » indiquent où le modèle a regardé : c'est une influence numérique, pas une localisation médicale.</li>
               <li>Un résultat normal ne permet pas d'exclure un problème.</li>
