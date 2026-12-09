@@ -1,11 +1,12 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePrefs } from '../context/PrefsContext.jsx'
 import { ZONES } from '../lib/coeur.js'
 import EcgLine from './EcgLine.jsx'
 import Icon from './Icon.jsx'
 
-const Heart3D = lazy(() => import('./Heart3D.jsx'))
-const POSTER = '/images/coeur-3d.webp'
+// Le cœur est l'illustration de référence fournie (extraite telle quelle, avec ses anneaux et son socle).
+// Autour d'elle : profondeur à la souris, pulsation au rythme réel, anneaux et particules animés.
+export const IMAGE_COEUR = '/images/coeur-reference.webp'
 
 export function webglDisponible() {
   try {
@@ -16,114 +17,135 @@ export function webglDisponible() {
   }
 }
 
-const mouvementReduit = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-const appareilModeste = () => {
-  const mobile = window.innerWidth < 900 || !!window.matchMedia?.('(pointer: coarse)').matches
-  return mobile || (navigator.hardwareConcurrency ?? 4) < 4 || (navigator.deviceMemory ?? 4) < 2 || !!navigator.connection?.saveData
-}
+const mouvementReduit = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-/** La 3D s'affiche d'elle-même seulement si WebGL est disponible, hors Lecture facile, sans « réduire les animations »
- *  et sur un appareil assez puissant. Sinon : image fixe, et un bouton pour l'afficher à la demande. */
+/** Effets 3D/WebGL facultatifs (ruban 3D du résultat) : jamais en Lecture facile ni avec « réduire les animations ». */
 export function peutAfficher3D({ easy }) {
-  if (typeof window === 'undefined' || easy) return false
-  if (mouvementReduit() || appareilModeste()) return false
+  if (typeof window === 'undefined' || easy || mouvementReduit()) return false
   return webglDisponible()
 }
 
-class Repli extends Component {
-  state = { erreur: false }
-  static getDerivedStateFromError() { return { erreur: true } }
-  componentDidCatch() { this.props.onErreur?.() }
-  render() { return this.state.erreur ? null : this.props.children }
+/** Particules cyan qui montent doucement autour du cœur (canvas 2D léger, en pause hors écran). */
+function Particules({ actif }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const c = ref.current
+    if (!c || !actif) return undefined
+    const ctx = c.getContext('2d')
+    if (!ctx) return undefined
+    let id, l = 0, h = 0
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const taille = () => { l = c.clientWidth; h = c.clientHeight; c.width = l * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
+    taille()
+    const pts = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, v: 0.00025 + Math.random() * 0.0007, p: Math.random() * 6.28 }))
+    const dessiner = (t) => {
+      ctx.clearRect(0, 0, l, h)
+      for (const p of pts) {
+        p.y -= p.v; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random() }
+        const a = 0.35 + 0.45 * Math.sin(t / 700 + p.p)
+        ctx.beginPath()
+        ctx.fillStyle = `rgba(103, 221, 245, ${a.toFixed(3)})`
+        ctx.shadowColor = 'rgba(103, 221, 245, 0.9)'; ctx.shadowBlur = 6
+        ctx.arc(p.x * l, p.y * h, p.r, 0, 6.283)
+        ctx.fill()
+      }
+      id = requestAnimationFrame(dessiner)
+    }
+    id = requestAnimationFrame(dessiner)
+    const ro = window.ResizeObserver ? new ResizeObserver(taille) : null
+    ro?.observe(c)
+    return () => { cancelAnimationFrame(id); ro?.disconnect() }
+  }, [actif])
+  return <canvas ref={ref} className="holo-particles" aria-hidden="true" />
 }
 
 const ECG_FOND = 'M0 60 h60 l8 -10 l8 10 h14 l6 10 l9 -52 l9 62 l6 -20 h18 q10 -18 20 0 h40 l8 -10 l8 10 h14 l6 10 l9 -52 l9 62 l6 -20 h18 q10 -18 20 0 h40 l8 -10 l8 10 h14 l6 10 l9 -52 l9 62 l6 -20 h18 q10 -18 20 0 h60'
 
 /**
- * Scène du cœur : image fixe immédiate, puis cœur 3D chargé en différé (premier geste ou délai).
- * Les zones restent utilisables au clavier par des boutons HTML ; le canvas est masqué aux lecteurs d'écran.
+ * Scène du cœur de référence. Zones explorables à la souris, au doigt et au clavier (boutons HTML).
+ * bpm : fréquence du dernier ECG analysé ; sans mesure, rythme illustratif de 60 bpm (et c'est écrit).
  */
-export function HeartStage({ bpm = null, delai = 1500, legende = true, className = '' }) {
+export function HeartStage({ bpm = null, legende = true, controles = true, className = '' }) {
   const { prefs } = usePrefs()
-  const [charger, setCharger] = useState(false)
-  const [pret, setPret] = useState(false)
-  const [echec, setEchec] = useState(false)
+  const anime = !prefs.easy && !mouvementReduit()
   const [selection, setSelection] = useState(null)
   const [zoom, setZoom] = useState(1)
+  const [auto, setAuto] = useState(true)
   const [visible, setVisible] = useState(true)
-  const [ongletVisible, setOngletVisible] = useState(true)
+  const [charge, setCharge] = useState(false)
   const ref = useRef(null)
-  const auto = peutAfficher3D(prefs)
-  const possible = !prefs.easy && typeof window !== 'undefined' && webglDisponible()
+  const cadre = useRef(0)
 
-  useEffect(() => {
-    if (!auto) { setCharger(false); setPret(false); return undefined }
-    const evts = ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart']
-    let idle
-    const activer = () => { nettoyer(); setCharger(true) }
-    const minuterie = setTimeout(() => {
-      idle = window.requestIdleCallback ? window.requestIdleCallback(activer, { timeout: 1500 }) : setTimeout(activer, 0)
-    }, delai)
-    function nettoyer() {
-      clearTimeout(minuterie)
-      if (idle && window.cancelIdleCallback) window.cancelIdleCallback(idle)
-      evts.forEach((e) => window.removeEventListener(e, activer))
-    }
-    evts.forEach((e) => window.addEventListener(e, activer, { once: true, passive: true }))
-    return nettoyer
-  }, [auto, delai])
-
-  useEffect(() => {
-    if (prefs.easy) { setCharger(false); setPret(false) }
-  }, [prefs.easy])
-
-  // Pas de rendu hors écran ni onglet caché.
   useEffect(() => {
     const el = ref.current
     if (!el || !window.IntersectionObserver) return undefined
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: '80px' })
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting && document.visibilityState !== 'hidden'), { rootMargin: '60px' })
     io.observe(el)
-    const vis = () => setOngletVisible(document.visibilityState !== 'hidden')
-    document.addEventListener('visibilitychange', vis)
-    return () => { io.disconnect(); document.removeEventListener('visibilitychange', vis) }
+    return () => io.disconnect()
   }, [])
 
+  // Profondeur : l'image s'incline vers la souris, le halo et les anneaux bougent à l'opposé.
+  const bouger = (e) => {
+    if (!anime || e.pointerType === 'touch') return
+    const r = ref.current.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5
+    cancelAnimationFrame(cadre.current)
+    cadre.current = requestAnimationFrame(() => {
+      ref.current?.style.setProperty('--px', x.toFixed(3))
+      ref.current?.style.setProperty('--py', y.toFixed(3))
+    })
+  }
+  const quitter = () => { ref.current?.style.setProperty('--px', 0); ref.current?.style.setProperty('--py', 0) }
+  const reinitialiser = () => { setZoom(1); setSelection(null); setAuto(true); quitter() }
+
   const zone = ZONES.find((z) => z.id === selection)
-  const montre3D = charger && !echec
+  const periode = 60 / Math.min(180, Math.max(40, bpm ?? 60))
   return (
-    <div className={`heart-stage ${className}`} ref={ref}>
-      <div className="halo" aria-hidden="true" />
+    <div className={`heart-stage holo ${className}`} ref={ref} onPointerMove={bouger} onPointerLeave={quitter}
+      data-anime={anime} data-auto={auto} data-charge={charge} data-zone={selection ?? ''}
+      style={{ '--beat': `${periode.toFixed(3)}s`, '--zoom': zoom }}>
+      <div className="holo-glow" aria-hidden="true" />
       <svg className="bg-ecg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
         <path d={ECG_FOND} transform="translate(0 10)" />
         <path d={ECG_FOND} transform="translate(0 40)" />
       </svg>
-      <img className="poster fallback" src={POSTER} data-hidden={montre3D && pret} width="900" height="900" decoding="async"
-        alt="Illustration : cœur anatomique bleu en trois dimensions, posé sur un socle lumineux" />
-      {montre3D && (
-        <div className="stage-3d" style={{ position: 'absolute', inset: 0, opacity: pret ? 1 : 0, transition: 'opacity 600ms ease' }}>
-          <Repli onErreur={() => setEchec(true)}>
-            <Suspense fallback={null}>
-              <Heart3D selection={selection} onChoisir={setSelection} actif={visible && ongletVisible}
-                mouvement={!mouvementReduit()} leger={appareilModeste()} zoom={zoom} bpm={bpm ?? 60} onPret={() => setPret(true)} />
-            </Suspense>
-          </Repli>
+      {anime && visible && <Particules actif />}
+      <div className="holo-scene">
+        <svg className="holo-rings back" viewBox="0 0 400 400" aria-hidden="true">
+          <ellipse cx="200" cy="205" rx="185" ry="52" /><ellipse cx="200" cy="300" rx="150" ry="34" />
+        </svg>
+        <div className="holo-heart">
+          <img className="holo-img" src={IMAGE_COEUR} width="645" height="930" decoding="async" onLoad={() => setCharge(true)}
+            alt="Cœur anatomique rouge et bleu, entouré d’anneaux holographiques cyan, posé sur un socle lumineux" />
+          <span className="holo-pedestal" aria-hidden="true" />
+          {ZONES.map((z) => (
+            <button key={z.id} type="button" className="holo-spot" style={{ left: `${z.x}%`, top: `${z.y}%` }}
+              aria-pressed={selection === z.id} aria-label={`${z.nom} : en savoir plus`} title={z.nom}
+              onClick={() => setSelection(selection === z.id ? null : z.id)}>
+              <span aria-hidden="true" />
+            </button>
+          ))}
         </div>
-      )}
-      {montre3D && !pret && <div className="heart-load" role="status"><span aria-hidden="true" /><span className="sr-only">Chargement du cœur en 3D…</span></div>}
-      {!charger && possible && !auto && (
-        <button type="button" className="btn btn-secondary btn-3d hide-easy" onClick={() => setCharger(true)}>
-          <Icon name="cube" /> Voir le cœur en 3D
-        </button>
-      )}
-      {montre3D && pret && (
-        <div className="heart-meta row">
-          <span className="badge badge-info" title="Rythme de l’animation">
-            <Icon name="heart" size={14} /> {bpm ? `${Math.round(bpm)} bpm · dernier ECG` : '60 bpm · rythme illustratif'}
-          </span>
-          <div className="row" style={{ gap: 4 }}>
-            <button type="button" className="zone-chip" onClick={() => setZoom((z) => Math.min(1.35, z + 0.15))} aria-label="Rapprocher le cœur" disabled={zoom >= 1.35}>+</button>
-            <button type="button" className="zone-chip" onClick={() => setZoom((z) => Math.max(0.85, z - 0.15))} aria-label="Éloigner le cœur" disabled={zoom <= 0.85}>−</button>
-          </div>
+        <svg className="holo-rings front" viewBox="0 0 400 400" aria-hidden="true">
+          <path d="M15 205 A185 52 0 0 0 385 205" /><path d="M50 300 A150 34 0 0 0 350 300" />
+        </svg>
+      </div>
+
+      <div className="heart-meta row">
+        <span className="badge badge-info" title="Rythme de l’animation">
+          <Icon name="heart" size={14} /> {bpm ? `${Math.round(bpm)} bpm · dernier ECG` : '60 bpm · rythme illustratif'}
+        </span>
+      </div>
+      {controles && (
+        <div className="holo-controls" role="group" aria-label="Contrôles du cœur">
+          {anime && (
+            <button type="button" className="zone-chip" aria-pressed={auto} onClick={() => setAuto(!auto)} title="Rotation automatique">
+              <Icon name={auto ? 'pause' : 'play'} size={16} /><span className="sr-only">Rotation automatique</span>
+            </button>
+          )}
+          <button type="button" className="zone-chip" onClick={() => setZoom((z) => Math.min(1.3, +(z + 0.1).toFixed(2)))} aria-label="Agrandir le cœur" disabled={zoom >= 1.3}><Icon name="zoomIn" size={16} /></button>
+          <button type="button" className="zone-chip" onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.1).toFixed(2)))} aria-label="Réduire le cœur" disabled={zoom <= 0.8}><Icon name="zoomOut" size={16} /></button>
+          <button type="button" className="zone-chip" onClick={reinitialiser} aria-label="Réinitialiser la vue"><Icon name="history" size={16} /></button>
         </div>
       )}
       {zone && (
@@ -132,7 +154,7 @@ export function HeartStage({ bpm = null, delai = 1500, legende = true, className
           <h3>{zone.nom}</h3>
           <p>{zone.texte}</p>
           <p><strong>Sur l’ECG :</strong> {zone.ecg}</p>
-          <button type="button" className="link-arrow" style={{ border: 0, background: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }} onClick={() => setSelection(null)}>
+          <button type="button" className="link-arrow" onClick={() => setSelection(null)}>
             <Icon name="arrowLeft" size={18} /> Vue d’ensemble
           </button>
         </section>
@@ -148,12 +170,12 @@ export function HeartStage({ bpm = null, delai = 1500, legende = true, className
   )
 }
 
-/** Visuel de l'accueil public : même cœur, sur fond bleu nuit, avec le tracé ECG lumineux. */
+/** Visuel de l'accueil public : le même cœur, sur fond bleu nuit, avec le tracé ECG lumineux. */
 export default function HeroHeart() {
   const { prefs } = usePrefs()
   return (
-    <div className="hero-visual" style={{ '--beat': '1s' }}>
-      <HeartStage delai={5000} />
+    <div className="hero-visual">
+      <HeartStage legende={false} />
       <EcgLine anime={!prefs.easy} />
     </div>
   )

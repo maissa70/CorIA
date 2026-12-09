@@ -4,6 +4,9 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import Icon from '../components/Icon.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { usePrefs } from '../context/PrefsContext.jsx'
+import CoriaAvatar from '../components/CoriaAvatar.jsx'
+import ProfilAvatar, { enregistrerPhoto, supprimerPhoto, usePhotoProfil } from '../components/ProfilAvatar.jsx'
+import { AVATARS } from '../lib/avatars.js'
 import { api, telecharger } from '../lib/api.js'
 
 const VIDE = { display_name: '', age: '', sexe: '', antecedents: '', traitements: '', allergies: '', contact_urgence_nom: '', contact_urgence_tel: '' }
@@ -11,6 +14,14 @@ const VIDE = { display_name: '', age: '', sexe: '', antecedents: '', traitements
 export default function Profile() {
   const { user, rafraichir, deconnexion } = useAuth()
   const { prefs, set } = usePrefs()
+  const photo = usePhotoProfil(user)
+  const [msgPhoto, setMsgPhoto] = useState('')
+  const choisirPhoto = async (e) => {
+    const fichier = e.target.files?.[0]
+    e.target.value = ''
+    if (!fichier) return
+    try { await enregistrerPhoto(user, fichier); setMsgPhoto('Photo enregistrée sur cet appareil.') } catch (er) { setMsgPhoto(er.message) }
+  }
   const nav = useNavigate()
   const [f, setF] = useState(VIDE)
   const [consents, setConsents] = useState([])
@@ -78,6 +89,44 @@ export default function Profile() {
         <p role="status" style={{ color: 'var(--success)', minHeight: '1.5em', margin: 0 }}>{msg}</p>
         <div><button className="btn btn-lg" type="submit">Enregistrer</button></div>
       </form>
+
+      <section className="card stack" aria-labelledby="t-photo">
+        <div className="card-head"><h2 id="t-photo"><span className="ico"><Icon name="user" size={20} /></span> Ma photo de profil</h2></div>
+        <div className="photo-profil">
+          <ProfilAvatar user={user} taille={88} />
+          <div className="stack-sm" style={{ flex: 1, minWidth: 220 }}>
+            <p className="small muted" style={{ margin: 0 }}>Affichée dans la barre latérale et le menu. Elle reste sur cet appareil : elle n’est jamais envoyée au serveur.</p>
+            <div className="row">
+              <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                <Icon name="upload" size={18} /> {photo ? 'Changer de photo' : 'Choisir une photo'}
+                <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={choisirPhoto} />
+              </label>
+              {photo && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { supprimerPhoto(user); setMsgPhoto('Photo retirée.') }}><Icon name="trash" size={18} /> Retirer</button>}
+            </div>
+            <p role="status" className="small" style={{ margin: 0, minHeight: '1.4em' }}>{msgPhoto}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="card stack" aria-labelledby="t-apparence" id="apparence-coria">
+        <div className="card-head between">
+          <h2 id="t-apparence"><span className="ico ico-solid"><Icon name="sparkle" size={20} /></span> Visage de votre assistante CorIA</h2>
+          <CoriaAvatar taille={44} />
+        </div>
+        <p className="small muted" style={{ margin: 0 }}>Choisissez le visage qui vous accompagne dans l’assistant, l’accueil et le suivi. Ce sont des avatars : derrière chacun, c’est toujours la même IA, et aucun médecin ne répond à sa place.</p>
+        <fieldset>
+          <legend className="sr-only">Visage de CorIA</legend>
+          <div className="choix-visages">
+            {AVATARS.map((a) => (
+              <label key={a.id} className="choix-visage">
+                <input type="radio" name="avatar" value={a.id} checked={Number(prefs.avatar) === a.id} onChange={() => set('avatar', a.id)} />
+                <img src={a.mini} alt={`Visage ${a.id} : ${a.description}`} width="192" height="192" loading="lazy" />
+                <span>Visage {a.id}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </section>
 
       <section className="card stack" aria-labelledby="affichage">
         <div className="card-head"><h2 id="affichage"><span className="ico"><Icon name="eye" size={20} /></span> Affichage et confort</h2></div>

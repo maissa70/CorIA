@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import { TrendChart } from '../components/LineChart.jsx'
+import CoriaAvatar from '../components/CoriaAvatar.jsx'
 import PendingEcgCard from '../components/PendingEcgCard.jsx'
+import { usePrefs } from '../context/PrefsContext.jsx'
+import { AVATARS } from '../lib/avatars.js'
 import { api } from '../lib/api.js'
 import { dansPeriode, dateCourte, dateLongue, PERIODES, quand } from '../lib/format.js'
 import { ListeChronologie } from './Dashboard.jsx'
@@ -57,6 +60,7 @@ function Periode({ valeur, onChange }) {
 
 export default function Suivi() {
   const nav = useNavigate()
+  const { prefs, set } = usePrefs()
   const [params, setParams] = useSearchParams()
   const onglet = ONGLETS.some(([k]) => k === params.get('onglet')) ? params.get('onglet') : 'vue'
   const choisir = (k) => setParams(k === 'vue' ? {} : { onglet: k }, { replace: true })
@@ -130,6 +134,27 @@ export default function Suivi() {
               <div className="card stat reveal" style={{ '--d': 3 }}><span className="n"><Icon name="alert" size={18} /> Orientations urgentes</span><span className="v">{sessions ? urgences : '–'}</span></div>
             </div>
             <PendingEcgCard compact />
+            <section className="card coach-card reveal" aria-labelledby="t-coach">
+              <CoriaAvatar portrait className="coach-portrait" etat="ecoute" />
+              <div className="stack-sm">
+                <h2 id="t-coach" style={{ margin: 0 }}>CorIA suit votre parcours avec vous</h2>
+                <p className="muted" style={{ margin: 0 }}>
+                  {records == null || sessions == null ? 'Je rassemble vos données…'
+                    : analyses.length === 0 && sessions.length === 0 ? 'Rien à suivre pour l’instant : commencez par me décrire ce que vous ressentez.'
+                      : `Vous avez ${sessions.length} consultation${sessions.length > 1 ? 's' : ''} et ${analyses.length} ECG analysé${analyses.length > 1 ? 's' : ''}. Notez vos symptômes au fil des jours : votre médecin verra quand et dans quel contexte ils surviennent.`}
+                </p>
+                <div className="row">
+                  <Link className="btn btn-sm" to="/espace/assistant"><Icon name="chat" size={18} /> Faire le point avec CorIA</Link>
+                </div>
+                <div className="visage-switch" role="group" aria-label="Changer le visage de CorIA">
+                  {AVATARS.map((a) => (
+                    <button key={a.id} type="button" aria-pressed={Number(prefs.avatar) === a.id} onClick={() => set('avatar', a.id)} title={`Visage ${a.id}`}>
+                      <img src={a.mini} alt={`Visage ${a.id} : ${a.description}`} width="40" height="40" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
             <div className="suivi-grid">
               <section className="card reveal" aria-labelledby="t-fc">
                 <div className="card-head between">

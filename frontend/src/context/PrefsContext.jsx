@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 // Préférences d'affichage mémorisées sur l'appareil (aucune donnée de santé).
 const PrefsContext = createContext(null)
 const CLE = 'coria.prefs'
-const DEFAUT = { easy: false, theme: 'light', text: 'normal', voix: false, mini: false }
+const DEFAUT = { easy: false, theme: 'light', text: 'normal', voix: false, mini: false, avatar: 4 }
 
 function lire() {
   try {

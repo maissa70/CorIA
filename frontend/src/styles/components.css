@@ -223,7 +223,6 @@ table.table { width: 100%; border-collapse: separate; border-spacing: 0; font-va
 [data-easy='true'] .hero h1 .grad { color: var(--primary-ink); background: none; }
 .hero-lead { font-size: var(--fs-lg); color: var(--text-muted); max-width: 36em; }
 .hero-visual { position: relative; aspect-ratio: 1 / 0.9; border-radius: 32px; overflow: hidden; background: radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.35), transparent 62%), linear-gradient(160deg, #13306A 0%, #0B1B3D 100%); box-shadow: var(--shadow-lg); isolation: isolate; }
-.hero-visual img.fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .hero-visual .trace { position: absolute; left: 0; right: 0; bottom: 4%; height: 16%; z-index: 2; pointer-events: none; opacity: 0.8; }
 .section { padding: var(--space-8) 0; }
 .section-alt { background: color-mix(in srgb, var(--surface) 55%, transparent); border-block: 1px solid var(--glass-border); }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import DoctorAvatar from '../components/DoctorAvatar.jsx'
+import CoriaAvatar from '../components/CoriaAvatar.jsx'
 import { HeartStage } from '../components/HeroHeart.jsx'
 import Icon from '../components/Icon.jsx'
 import { TrendChart } from '../components/LineChart.jsx'
@@ -128,20 +128,58 @@ export default function Dashboard() {
       <div className="dash">
 
         <header className="dash-hello reveal">
-          <h1>Bonjour{prenom} <span aria-hidden="true">👋</span></h1>
-          <p>Prenez soin de votre cœur, CorIA est là pour vous accompagner.</p>
+          <span className="hello-pill"><Icon name="pulse" size={18} /> Prenez soin de votre cœur</span>
+          <h1>Bonjour{prenom}, <span aria-hidden="true">👋</span></h1>
+          <p><strong>CorIA</strong> est là pour vous accompagner dans le suivi et la compréhension de votre santé cardiaque.</p>
+          <div className="row">
+            <Link className="btn btn-lg" to="/espace/suivi">Explorer mon suivi <Icon name="arrow" /></Link>
+            <Link className="btn btn-secondary btn-lg" to="/espace/assistant">Parler à CorIA</Link>
+          </div>
         </header>
 
+        <section className="dash-hero reveal hide-easy" style={{ '--d': 1 }} aria-label="Cœur anatomique interactif">
+          <HeartStage bpm={fc} legende={false} />
+        </section>
+
+        <aside className="dash-side reveal hide-easy" style={{ '--d': 2 }} aria-label="Mon rythme">
+          <Link to={pred ? `/espace/ecg/${pred.id}` : '/espace/ecg/import'} className="card card-hover rythme-card">
+            <span className="row between"><span className="small muted">Mon rythme</span><span className="ico ico-solid"><Icon name="heart" size={18} /></span></span>
+            {fc != null ? (
+              <>
+                <span className="kpi">{Math.round(fc)}<small>bpm</small></span>
+                <span className="small muted">Dernier ECG · {quand(derniereMesure.date)}</span>
+              </>
+            ) : (
+              <>
+                <strong>Pas encore de mesure</strong>
+                <span className="small muted">Importez un ECG pour voir votre fréquence ici.</span>
+              </>
+            )}
+            <MiniTrace valeurs={trace} />
+          </Link>
+        </aside>
+
         <Link to={etat.lien} className="card card-hover etat-card dash-etat reveal" style={{ '--d': 1 }}>
-          <span className="heart-badge" aria-hidden="true"><Icon name="heart" size={28} /></span>
-          <span><span className="small muted">Mon état cardiaque</span><strong>{d ? etat.titre : 'Chargement…'}</strong><span className="sub small">{d ? etat.sous : ''}</span></span>
-          <span className="go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+          <span className="card-head" style={{ marginBottom: 0 }}>
+            <span className="h2-like"><span className="ico"><Icon name="heart" size={20} /></span> Mon état cardiaque</span>
+            {d && <span className={`badge ${enAttente || d.dernier_etat?.issue === 'urgence' ? 'badge-warning' : 'badge-info'}`}>{enAttente ? 'ECG attendu' : d.dernier_etat ? 'Orienté' : 'À faire'}</span>}
+          </span>
+          <span className="etat-body">
+            {records == null ? <span className="skeleton" style={{ width: 120, height: 120, borderRadius: '50%' }} />
+              : <Anneau valeur={analyses} total={records.length} libelle="ECG analysés" />}
+            <span className="check-list">
+              <span><Icon name="checkCircle" size={18} /> <strong>{d ? etat.titre : 'Chargement…'}</strong></span>
+              <span><Icon name="clock" size={18} /> {d ? etat.sous : ''}</span>
+              <span><Icon name={anomalies.length ? 'alert' : 'info'} size={18} /> {pred ? (anomalies.length ? `À vérifier : ${anomalies.map((c) => NOMS_CLASSES[c] ?? c).join(', ')}` : 'Aucune anomalie majeure repérée par le modèle') : 'Aucun ECG analysé'}</span>
+            </span>
+          </span>
+          <span className="pill-link" style={{ alignSelf: 'flex-end' }}>Voir les détails <Icon name="arrow" size={16} /></span>
         </Link>
 
         <section className="card dash-ecg reveal" style={{ '--d': 2 }} aria-labelledby="t-ecg">
           <div className="card-head">
-            <h2 id="t-ecg"><span className="ico"><Icon name="pulse" size={20} /></span> Mon dernier ECG</h2>
-            {dernierRec && <span className="small muted">{quand(dernierRec.created_at)}</span>}
+            <h2 id="t-ecg"><span className="ico"><Icon name="pulse" size={20} /></span> Dernier ECG</h2>
+            {dernierRec && <span className="badge badge-neutral">{quand(dernierRec.created_at)}</span>}
           </div>
           {records == null ? <ChargementCarte /> : !dernierRec ? (
             <div className="empty">
@@ -160,57 +198,43 @@ export default function Dashboard() {
                   ? <span className="badge badge-success"><Icon name="checkCircle" size={16} /> Signal de bonne qualité</span>
                   : <span className="badge badge-warning"><Icon name="alert" size={16} /> {dernierRec.qc_statut === 'inexploitable' ? 'Signal inexploitable' : 'Qualité à vérifier'}</span>}
               </div>
-              <MiniTrace valeurs={trace} />
+              <div className="ecg-screen"><MiniTrace valeurs={trace} /></div>
               {dernierRec.prediction_id
-                ? <Link className="pill-link" to={`/espace/ecg/${dernierRec.prediction_id}`}>Voir les détails <Icon name="arrow" size={16} /></Link>
+                ? <Link className="pill-link" to={`/espace/ecg/${dernierRec.prediction_id}`}>Voir l’analyse <Icon name="arrow" size={16} /></Link>
                 : <Link className="pill-link" to="/espace/ecg/import">Importer un autre fichier <Icon name="arrow" size={16} /></Link>}
             </>
           )}
         </section>
 
-        <section className="dash-hero reveal hide-easy" style={{ '--d': 1 }} aria-label="Cœur anatomique interactif">
-          <HeartStage bpm={fc} delai={600} />
-        </section>
-
-        <section className="card assistant-card dash-assistant reveal" style={{ '--d': 2 }} aria-labelledby="t-ia">
-          <div className="card-head" style={{ marginBottom: 0 }}>
-            <h2 id="t-ia"><span className="ico ico-solid"><Icon name="sparkle" size={20} /></span> Votre assistante IA</h2>
-            <span className="badge badge-info badge-live">Disponible</span>
-          </div>
+        <section className="card assistant-card dash-assistant reveal" style={{ '--d': 3 }} aria-labelledby="t-ia">
           <div className="assistant-scene">
-            <div className="doc"><DoctorAvatar uid="dash" /></div>
-            <p className="speech">Bonjour{prenom} ! Comment puis-je vous aider aujourd’hui ?</p>
+            <CoriaAvatar portrait className="assistant-portrait" />
+            <div className="stack-sm">
+              <div className="card-head" style={{ marginBottom: 0 }}>
+                <h2 id="t-ia"><span className="ico ico-solid"><Icon name="chat" size={20} /></span> Assistant CorIA</h2>
+                <span className="badge badge-info badge-live">En ligne</span>
+              </div>
+              <p className="speech">Bonjour{prenom} ! Posez-moi une question sur votre cœur ou vos résultats.</p>
+            </div>
           </div>
           <form className="ask" onSubmit={poser}>
             <label htmlFor="question-rapide" className="sr-only">Poser une question à CorIA</label>
-            <input id="question-rapide" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Posez votre question…" maxLength={1000} autoComplete="off" />
+            <input id="question-rapide" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Écrivez votre question…" maxLength={1000} autoComplete="off" />
             <button type="submit" className="btn" aria-label="Envoyer la question à CorIA"><Icon name="send" size={20} /></button>
           </form>
-          <Link className="link-arrow" to="/espace/assistant">Ouvrir la consultation <Icon name="arrow" size={18} /></Link>
+          <p className="small muted" style={{ margin: 0 }}>Assistante virtuelle (IA) : aucun médecin ne répond à sa place.</p>
         </section>
 
-        <section className="card dash-analyse reveal" style={{ '--d': 3 }} aria-labelledby="t-analyse">
-          <div className="card-head">
-            <h2 id="t-analyse"><span className="ico"><Icon name="chart" size={20} /></span> Analyse de vos ECG</h2>
-            {pred && <Link className="link-arrow small" to={`/espace/ecg/${pred.id}`}>Consulter <Icon name="arrow" size={16} /></Link>}
-          </div>
-          {records == null ? <ChargementCarte /> : records.length === 0 ? (
-            <div className="empty"><span className="ico"><Icon name="chart" size={28} /></span><strong>Pas encore d’analyse</strong><span>Vos résultats apparaîtront ici.</span></div>
-          ) : (
-            <div className="analyse-body">
-              <Anneau valeur={analyses} total={records.length} libelle="ECG analysés" />
-              <ul className="check-list" style={{ flex: 1, minWidth: 180 }}>
-                {pred ? (
-                  <>
-                    <li><Icon name="checkCircle" size={18} /> {anomalies.length === 0 ? 'Aucune anomalie majeure repérée par le modèle' : <span>Signe(s) à vérifier : {anomalies.map((c) => NOMS_CLASSES[c] ?? c).join(', ')}</span>}</li>
-                    <li><Icon name="checkCircle" size={18} /> Dernière analyse : {quand(pred.date)}</li>
-                    <li><Icon name="info" size={18} /> Indication du modèle, à discuter avec votre médecin</li>
-                  </>
-                ) : <li><Icon name="info" size={18} /> Aucun ECG exploitable analysé pour l’instant.</li>}
-              </ul>
+        <section className="card dash-analyse analyse-rapide reveal" style={{ '--d': 3 }} aria-labelledby="t-analyse">
+          <div className="stack-sm">
+            <h2 id="t-analyse">Analyse rapide</h2>
+            <p className="muted" style={{ margin: 0 }}>Importez votre ECG 12 dérivations : contrôle qualité, modèle, mesures et explication simple.</p>
+            <div className="row">
+              <Link className="btn" to="/espace/ecg/import">Lancer une analyse <Icon name="arrow" size={18} /></Link>
+              {pred && <Link className="link-arrow small" to={`/espace/ecg/${pred.id}`}>Dernier résultat</Link>}
             </div>
-          )}
-          {pred && <Link className="btn btn-secondary btn-sm" style={{ marginTop: 'var(--space-4)' }} to={`/espace/ecg/${pred.id}`}>Consulter mon analyse</Link>}
+          </div>
+          <img className="analyse-illu" src="/images/ecg.webp" alt="" width="960" height="640" loading="lazy" decoding="async" />
         </section>
 
         <section className="card dash-suivi reveal" style={{ '--d': 4 }} aria-labelledby="t-suivi">
@@ -219,7 +243,7 @@ export default function Dashboard() {
             <Link className="link-arrow small" to="/espace/suivi">Voir tout <Icon name="arrow" size={16} /></Link>
           </div>
           <div className="segmented" role="group" aria-label="Période" style={{ marginBottom: 'var(--space-3)' }}>
-            {Object.entries(PERIODES).map(([k, [lib]]) => <button key={k} type="button" aria-pressed={periode === k} onClick={() => setPeriode(k)}>{lib}</button>)}
+            {Object.entries(PERIODES).map(([k, [lib]]) => <button key={k} type="button" aria-pressed={periode === k} onClick={() => setPeriode(k)}><span aria-hidden="true">{k}</span><span className="sr-only">{lib}</span></button>)}
           </div>
           {d == null ? <ChargementCarte /> : (
             <div key={periode}>

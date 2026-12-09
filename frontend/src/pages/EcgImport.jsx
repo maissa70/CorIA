@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import CoriaAvatar from '../components/CoriaAvatar.jsx'
 import Icon from '../components/Icon.jsx'
 import PendingEcgCard from '../components/PendingEcgCard.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -31,8 +32,12 @@ function Analyse({ modele, envoi }) {
   }, [envoi >= 1]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="card stack" aria-labelledby="analyse-titre">
-      <div className="row between">
-        <h2 id="analyse-titre" style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>Analyse en cours</h2>
+      <div className="row" style={{ gap: 'var(--space-4)', flexWrap: 'nowrap' }}>
+        <CoriaAvatar taille={56} etat="ecrit" className="hide-easy" />
+        <div style={{ flex: 1 }}>
+          <h2 id="analyse-titre" style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>Analyse en cours</h2>
+          <p className="small muted" style={{ margin: 0 }}>CorIA prépare votre résultat : cela prend quelques secondes.</p>
+        </div>
         <span className="badge badge-info badge-live">{modele}</span>
       </div>
       <div className="scan" aria-hidden="true">

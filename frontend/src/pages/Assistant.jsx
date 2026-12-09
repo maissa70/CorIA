@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
-import DoctorAvatar from '../components/DoctorAvatar.jsx'
+import CoriaAvatar from '../components/CoriaAvatar.jsx'
 import Icon from '../components/Icon.jsx'
 import PendingEcgCard from '../components/PendingEcgCard.jsx'
 import UrgenceOverlay from '../components/UrgenceOverlay.jsx'
@@ -206,8 +206,8 @@ export default function Assistant() {
 
           <section className="card chat-panel" aria-label="Conversation">
             <div className="chat-top">
-              <span className="mini-avatar" aria-hidden="true"><DoctorAvatar uid="top" buste={false} parle={attente} /></span>
-              <span className="who"><strong>CorIA</strong><span className="small muted">Assistante cardiologique IA</span></span>
+              <CoriaAvatar taille={52} etat={attente ? 'ecrit' : 'ecoute'} />
+              <span className="who"><strong>CorIA</strong><span className="small muted">Assistante cardiologique virtuelle (IA)</span></span>
               <span className="badge badge-info badge-live" style={{ marginLeft: 'auto' }}>{attente ? 'Rédige…' : 'Disponible'}</span>
             </div>
             {prog && (
@@ -235,7 +235,7 @@ export default function Assistant() {
               {!session && !erreur && <div className="stack-sm" aria-hidden="true"><div className="skeleton" style={{ height: 52, width: '60%' }} /><div className="skeleton" style={{ height: 52, width: '45%', marginLeft: 'auto' }} /></div>}
               {messages.map((m) => (
                 <div key={m.id} className={`msg ${m.role === 'user' ? 'msg-user' : ''}`}>
-                  {m.role !== 'user' && <span className="mini-avatar hide-easy" aria-hidden="true"><DoctorAvatar uid={`m${m.id}`} buste={false} /></span>}
+                  {m.role !== 'user' && <CoriaAvatar taille={36} className="hide-easy" />}
                   <div className={`bubble bubble-${m.role === 'user' ? 'user' : 'assistant'} ${m.content.startsWith(MESSAGE_190_DEBUT) ? 'bubble-urgence' : ''}`}>
                     <span className="sr-only">{m.role === 'user' ? 'Vous : ' : 'CorIA : '}</span>
                     {m.content}
@@ -245,7 +245,7 @@ export default function Assistant() {
               ))}
               {attente && (
                 <div className="msg">
-                  <span className="mini-avatar hide-easy" aria-hidden="true"><DoctorAvatar uid="tape" buste={false} parle /></span>
+                  <CoriaAvatar taille={36} etat="ecrit" className="hide-easy" />
                   <div className="bubble bubble-assistant" role="status">
                     <span className="typing" aria-hidden="true"><span style={{ '--i': 0 }} /><span style={{ '--i': 1 }} /><span style={{ '--i': 2 }} /></span>
                     <span className="sr-only">CorIA écrit…</span> <span className="small muted">CorIA écrit…</span>
@@ -286,7 +286,7 @@ export default function Assistant() {
           </section>
 
           <aside className="card doc-panel hide-easy" aria-label="À propos de l’assistante">
-            <div className="doc-stage"><DoctorAvatar uid="panel" parle={attente} /></div>
+            <div className="doc-stage"><CoriaAvatar portrait etat={attente ? 'ecrit' : 'ecoute'} /></div>
             <div className="stack-sm">
               <strong style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--fs-lg)' }}>CorIA vous écoute</strong>
               <p className="small muted" style={{ margin: 0 }}>Elle pose une question à la fois, s’appuie sur une base de connaissances cardiologiques et cite ses sources quand elle en utilise.</p>

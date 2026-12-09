@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import HeroHeart from '../components/HeroHeart.jsx'
 import Icon from '../components/Icon.jsx'
+import CoriaAvatar from '../components/CoriaAvatar.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { AVATARS } from '../lib/avatars.js'
 
 const FAQ = [
   ['CorIA pose-t-elle un diagnostic ?',
@@ -62,6 +64,22 @@ export default function Landing() {
               <h3>Suivi et historique</h3>
               <p>Conversations, ECG, résultats et journal de symptômes dans une seule chronologie. Comparez deux ECG et préparez votre consultation.</p>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="visages">
+        <div className="container stack">
+          <span className="eyebrow">Votre assistante virtuelle</span>
+          <h2 id="visages">Six visages pour une même IA à votre écoute</h2>
+          <p className="muted" style={{ maxWidth: 760 }}>Choisissez dans votre espace le visage de CorIA qui vous met le plus à l’aise. Ce sont des avatars : quel que soit le visage, c’est la même intelligence artificielle qui vous répond, jamais un médecin.</p>
+          <div className="visages">
+            {AVATARS.map((a, i) => (
+              <figure key={a.id} className="visage reveal" style={{ '--d': i }}>
+                <CoriaAvatar portrait id={a.id} alt={`Avatar de CorIA : ${a.description}`} />
+                <figcaption className="small muted">Visage {a.id}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>

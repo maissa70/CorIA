@@ -5,6 +5,7 @@ import { useMedia, usePrefs } from '../context/PrefsContext.jsx'
 import { dateCourte } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import ConfirmDialog from './ConfirmDialog.jsx'
+import ProfilAvatar from './ProfilAvatar.jsx'
 import Icon, { Logo } from './Icon.jsx'
 
 /** Entrées de la navigation de l'espace patient (même ordre partout). */
@@ -75,7 +76,7 @@ function usePopover() {
   return { ouvert, setOuvert, ref }
 }
 
-export const initiales = (u) => (u?.display_name || u?.email || '?').trim().slice(0, 1).toUpperCase()
+export { initiales } from './ProfilAvatar.jsx'
 
 /* ---------------------------------------------------------------- Espace public */
 
@@ -164,12 +165,13 @@ function BarreLaterale() {
       </nav>
       {!mini && (
         <div className="side-deco" aria-hidden="true">
+          <img src="/images/coeur-reference.webp" alt="" width="645" height="930" loading="lazy" decoding="async" />
           <svg viewBox="0 0 240 80" preserveAspectRatio="none"><path d="M0 44h70l8-14 10 30 12-50 10 44 6-10h124" /></svg>
         </div>
       )}
       <div className="side-bottom">
         <Link to="/espace/profil" className="side-profile" title={mini ? 'Mon profil' : undefined}>
-          <span className="avatar-sm" aria-hidden="true">{initiales(user)}</span>
+          <ProfilAvatar user={user} taille={42} />
           <span className={mini ? 'sr-only' : 'side-profile-txt'}>
             <strong>{user?.display_name || 'Mon profil'}</strong>
             <small>Patient · mon profil</small>
@@ -231,17 +233,19 @@ function MenuUtilisateur() {
   return (
     <div className="popover-wrap" ref={ref}>
       <button type="button" className="user-btn" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)} aria-label={`${user?.display_name || user?.email || 'Mon'} : menu du compte`}>
-        <span className="avatar-sm" aria-hidden="true">{initiales(user)}</span>
+        <ProfilAvatar user={user} taille={40} />
         <span className="user-btn-txt hide-mobile">{user?.display_name || user?.email}</span>
         <Icon name="chevronDown" size={18} />
       </button>
       {ouvert && (
         <div className="popover popover-user" role="region" aria-label="Compte et affichage">
           <div className="popover-id">
+            <ProfilAvatar user={user} taille={48} />
             <strong>{user?.display_name || 'Mon compte'}</strong>
             <span className="small muted">{user?.email}</span>
           </div>
-          <Link to="/espace/profil" className="menu-item"><Icon name="user" size={20} /> Mon profil</Link>
+          <Link to="/espace/profil" className="menu-item"><Icon name="user" size={20} /> Mon profil et ma photo</Link>
+          <Link to="/espace/profil#apparence-coria" className="menu-item"><Icon name="sparkle" size={20} /> Visage de CorIA</Link>
           <Link to="/espace/urgence" className="menu-item"><Icon name="shieldCheck" size={20} /> {t('nav.fiche')}</Link>
           <div className="menu-sep" />
           <span className="small muted">{t('prefs.taille')}</span>
