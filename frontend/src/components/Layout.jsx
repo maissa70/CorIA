@@ -152,6 +152,11 @@ function EnTetePublic() {
 }
 
 function CadrePublic() {
+  const loc = useLocation()
+  // Inscription et connexion : page plein écran, seul le logo reste (pas d'en-tête ni de pied de page)
+  if (['/connexion', '/inscription'].includes(loc.pathname)) {
+    return <main id="contenu" tabIndex={-1}><Outlet /></main>
+  }
   return (
     <>
       <a className="skip-link" href="#contenu">Aller au contenu</a>

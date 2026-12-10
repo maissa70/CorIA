@@ -15,7 +15,6 @@ async function inscrire(page, email) {
   await page.getByLabel('Prénom (facultatif)').fill('Sara')
   await page.getByLabel('Adresse e-mail').fill(email)
   await page.getByLabel('Mot de passe', { exact: true }).fill(mdp)
-  await page.getByLabel('Confirmer le mot de passe').fill(mdp)
   await page.getByText("J'accepte que CorIA traite mes données de santé").click()
   await page.getByText("J'accepte que mes messages").click()
   await page.getByRole('button', { name: 'Créer mon compte' }).click()
@@ -52,7 +51,7 @@ test('inscription → chat → demande d’ECG → déconnexion → reconnexion 
   await expect(page).toHaveURL(/\/$/)
   await page.goto('/connexion')
   await page.getByLabel('Adresse e-mail').fill(email)
-  await page.getByLabel('Mot de passe').fill(mdp)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(mdp)
   await page.getByRole('button', { name: 'Se connecter' }).click()
 
   // rappel à la connexion + carte en haut du tableau de bord + badge
