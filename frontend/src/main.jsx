@@ -10,6 +10,7 @@ import './styles/base.css'
 import './styles/components.css'
 import './styles/app.css'
 import './styles/commun.css'
+import './styles/scene-accueil.css'
 
 setLangue('fr')
 createRoot(document.getElementById('root')).render(

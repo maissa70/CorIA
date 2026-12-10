@@ -137,8 +137,8 @@ function EnTetePublic() {
             <Link className="btn" to="/espace">Ouvrir mon espace</Link>
           ) : (
             <>
-              <Link className="btn btn-secondary hide-mobile-inline" to="/inscription">{t('nav.inscription')}</Link>
-              <Link className="btn" to="/connexion"><Icon name="user" size={18} /> {t('nav.connexion')}</Link>
+              <Link className="btn hide-mobile-inline" to="/inscription">Créer mon espace</Link>
+              <Link className="btn btn-secondary" to="/connexion"><Icon name="user" size={18} /> {t('nav.connexion')}</Link>
             </>
           )}
           <button type="button" className="btn btn-ghost icon-btn menu-toggle" aria-expanded={ouvert} aria-controls="nav-principale"
