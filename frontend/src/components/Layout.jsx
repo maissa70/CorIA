@@ -130,9 +130,11 @@ function EnTetePublic() {
             <Link key={id} to={id === 'haut' ? '/' : `/#${id}`} aria-current={surAccueil && active === id ? 'true' : undefined}
               onClick={() => { if (surAccueil && id === 'haut') window.scrollTo({ top: 0, behavior: 'smooth' }) }}>{lib}</Link>
           ))}
+          {/* Petits écrans : le bouton thème passe dans le menu pour que « Se connecter » tienne sur la ligne */}
+          <div className="nav-theme-mobile"><BoutonTheme /> <span aria-hidden="true">Thème clair / sombre</span></div>
         </nav>
         <div className="tools">
-          <BoutonTheme />
+          <span className="theme-large"><BoutonTheme /></span>
           {user ? (
             <Link className="btn" to="/espace">Ouvrir mon espace</Link>
           ) : (

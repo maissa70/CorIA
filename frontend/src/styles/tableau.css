@@ -96,3 +96,29 @@
   .assistant2-scene img { width: 96px; height: 120px; }
   .kpi2 { font-size: 2.75rem; }
 }
+
+/* ---- Mobile (maquette MobileAccueil) : petit cœur dans la salutation, tuiles rapides ---- */
+.dash2-hello { display: flex; align-items: center; gap: 6px; }
+.dash2-hello > div:first-child { flex: 1; min-width: 0; }
+.dash2-mini { display: none; width: 132px; height: 150px; flex: none; position: relative; }
+.hs.mini { --hs: 0.42; min-height: 150px; height: 150px; }
+.hs.mini :is(.hs-ecg, .hs-orbit.s, .hs-chip, .hs-pt, .hs-aura) { display: none; }
+.hs.mini .hs-float { margin-bottom: 26px; }
+.tuiles-rapides { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tuile-rapide { padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.85); color: var(--ink-900); font-weight: 700; display: flex; flex-direction: column; gap: 6px; text-decoration: none; box-shadow: 0 6px 16px rgba(37, 72, 160, 0.08); }
+.tuile-rapide svg { color: #2563EB; }
+.tuile-rapide.principale { background: var(--grad-primaire); background-color: #2563EB; color: #fff; }
+.tuile-rapide.principale svg { color: #fff; }
+[data-theme='dark'] .tuile-rapide:not(.principale) { background: var(--surface-2); color: var(--text); }
+@media (max-width: 699px) {
+  .dash2-mini { display: block; }
+  .dash2-scene { display: none; }
+  .dash2-hello h1 { font-size: 1.75rem; }
+  .dash2-hello p { font-size: 14px; margin-top: 4px; }
+  .tuiles-rapides { display: grid; }
+  .dash2 .card { padding: 16px; }
+  .assistant2-scene img { width: 64px; height: 64px; border-radius: 50%; }
+  .assistant2-scene { align-items: center; }
+  .assistant2 .bulle { margin: 0; font-size: 15px; }
+}
+[data-easy='true'] .tuiles-rapides { display: none; }

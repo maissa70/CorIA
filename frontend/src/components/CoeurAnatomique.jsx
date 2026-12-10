@@ -20,13 +20,13 @@ const PARTICULES = Array.from({ length: 14 }, (_, i) => {
 
 /**
  * bpm : fréquence du dernier ECG analysé (sinon 72 bpm, annoncé comme rythme illustratif).
- * compacte : version réduite (mobile, petite carte).
+ * compacte : version réduite (petite carte) ; mini : vignette (en-tête mobile).
  */
-export default function CoeurAnatomique({ bpm = null, compacte = false, etiquette = true }) {
+export default function CoeurAnatomique({ bpm = null, compacte = false, mini = false, etiquette = true }) {
   const frequence = Math.min(180, Math.max(40, bpm ?? 72))
   const texte = bpm != null ? `Bat à ${Math.round(bpm)} bpm · votre dernier ECG` : 'Bat à 72 bpm · rythme illustratif'
   return (
-    <div className={`hs${compacte ? ' compacte' : ''}`} style={{ '--beat': `${(60 / frequence).toFixed(3)}s` }}>
+    <div className={`hs${compacte ? ' compacte' : ''}${mini ? ' mini' : ''}`} style={{ '--beat': `${(60 / frequence).toFixed(3)}s` }} aria-hidden={mini || undefined}>
       <div className="hs-ecg" aria-hidden="true">
         <svg viewBox="0 0 600 90" preserveAspectRatio="none"><path d={TRACE} /><path d={TRACE} /></svg>
       </div>

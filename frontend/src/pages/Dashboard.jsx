@@ -119,8 +119,11 @@ export default function Dashboard() {
       {erreur && <div className="alert alert-danger" role="alert"><Icon name="alert" /><p>{erreur}</p></div>}
 
       <header className="dash2-hello">
-        <h1>Bonjour{prenom}</h1>
-        <p>Prenez soin de votre cœur, CorIA est là pour vous accompagner.</p>
+        <div>
+          <h1>Bonjour{prenom}</h1>
+          <p>Prenez soin de votre cœur, CorIA est là pour vous accompagner.</p>
+        </div>
+        <div className="dash2-mini hide-easy"><CoeurAnatomique bpm={fc} mini etiquette={false} /></div>
       </header>
 
       <div className="easy-actions show-easy">
@@ -186,6 +189,10 @@ export default function Dashboard() {
           </div>
           <div className="assistant2-chips">
             {['J’ai des palpitations', 'Expliquer mon ECG'].map((q) => <button key={q} type="button" onClick={() => demander(q)}>{q}</button>)}
+          </div>
+          <div className="tuiles-rapides">
+            <Link className="tuile-rapide principale" to="/espace/ecg/import"><Icon name="upload" size={22} /> Importer un ECG</Link>
+            <Link className="tuile-rapide" to="/espace/journal"><Icon name="plus" size={22} /> Noter un symptôme</Link>
           </div>
           <form className="ask2" onSubmit={poser}>
             <label htmlFor="question-rapide" className="sr-only">Votre question</label>

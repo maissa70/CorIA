@@ -110,3 +110,27 @@ main[tabindex='-1']:focus, main[tabindex='-1']:focus-visible { outline: none; }
 [data-vues3d='false'] :is(.lh, .hs, .ow) *, [data-vues3d='false'] :is(.lh, .hs, .ow) *::before, [data-vues3d='false'] :is(.lh, .hs, .ow) *::after { animation: none !important; }
 [data-vues3d='false'] :is(.lh-pt, .lh-rip, .lh-hint, .hs-pt, .hs-vess, .hs-ripple, .ow-pt, .ow-vess) { display: none; }
 [data-vues3d='false'] :is(.lh-ecg, .hs-ecg) path { stroke-dasharray: none; }
+
+/* En-tête public sur petit écran : le thème passe dans le menu */
+.nav-theme-mobile { display: none; }
+.theme-large { display: contents; }
+@media (max-width: 480px) {
+  .theme-large { display: none; }
+  .public-header .nav[data-open='true'] .nav-theme-mobile { display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-weight: 600; }
+  .public-header .container { gap: 8px; }
+  .public-header .tools { gap: 6px; }
+  .public-header .tools .btn { padding: 0 14px; }
+}
+[data-easy='true'] .public-header .tools .btn { padding: 0 14px; }
+@media (max-width: 400px) { [data-easy='true'] .public-header .tools .btn svg { display: none; } }
+
+/* Listes d'examens : les éléments passent à la ligne au lieu de déborder */
+.rec-item { flex-wrap: wrap; }
+.rec-item .txt { flex: 1 1 180px; }
+.rec-item .badge { white-space: normal; }
+/* Paramètres : une ligne de réglage peut passer à la ligne (Lecture facile, petits écrans) */
+.reglage { flex-wrap: wrap; }
+.reglage .segmented { flex-wrap: wrap; }
+.segmented { flex-wrap: wrap; }
+.page-head p { overflow-wrap: anywhere; }
+@media (max-width: 360px) { [data-easy='true'] .public-header .tools .btn { font-size: 1.05rem; padding: 0 10px; } [data-easy='true'] .public-header .tools .icon-btn { width: 44px; min-width: 44px; } }
