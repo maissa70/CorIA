@@ -13,8 +13,7 @@ export const NAV = [
   { to: '/espace', label: 'Accueil', icon: 'home', end: true },
   { to: '/espace/assistant', label: 'Assistant IA', icon: 'chat' },
   { to: '/espace/ecg', label: 'Analyse ECG', icon: 'pulse', badge: true },
-  { to: '/espace/suivi', label: 'Mon suivi', icon: 'calendar' },
-  { to: '/espace/chronologie', label: 'Historique', icon: 'history' },
+  { to: '/espace/suivi', label: 'Suivi', icon: 'calendar' },
   { to: '/espace/rapports', label: 'Rapports', icon: 'report' },
   { to: '/espace/profil', label: 'Paramètres', icon: 'settings' },
 ]
@@ -200,23 +199,25 @@ function BarreLaterale() {
       </nav>
       {!mini && (
         <div className="side-deco" aria-hidden="true">
-          <img src="/images/coeur-accueil.webp" alt="" width="414" height="434" loading="lazy" decoding="async" />
-          <svg viewBox="0 0 240 80" preserveAspectRatio="none"><path d="M0 44h70l8-14 10 30 12-50 10 44 6-10h124" /></svg>
+          <svg viewBox="0 0 212 90">
+            <path className="fond" d="M0 50 H60 L70 50 L76 34 L84 70 L92 16 L100 62 L106 50 H212" />
+            <path className="trace" d="M0 50 H60 L70 50 L76 34 L84 70 L92 16 L100 62 L106 50 H140" />
+          </svg>
         </div>
       )}
       <div className="side-bottom">
+        <Link to="/espace/urgence" className="side-urgence" title={mini ? t('nav.fiche') : undefined}>
+          <span className="side-ico"><Icon name="shieldCheck" /></span>
+          <span className={mini ? 'sr-only' : 'side-label'}>{t('nav.fiche')}</span>
+        </Link>
         <Link to="/espace/profil" className="side-profile" title={mini ? 'Mon profil' : undefined}>
-          <ProfilAvatar user={user} taille={42} />
+          <ProfilAvatar user={user} taille={40} />
           <span className={mini ? 'sr-only' : 'side-profile-txt'}>
             <strong>{user?.display_name || 'Mon profil'}</strong>
             <small>Patient · mon profil</small>
           </span>
         </Link>
-        <Link to="/espace/urgence" className="side-link side-link-sm" title={mini ? t('nav.fiche') : undefined}>
-          <span className="side-ico"><Icon name="shieldCheck" /></span>
-          <span className={mini ? 'sr-only' : 'side-label'}>{t('nav.fiche')}</span>
-        </Link>
-        <button type="button" className="side-link side-link-sm side-logout" onClick={async () => { nav('/'); await deconnexion() }}
+        <button type="button" className="side-logout" onClick={async () => { nav('/'); await deconnexion() }}
           title={mini ? t('nav.deconnexion') : undefined}>
           <span className="side-ico"><Icon name="logout" /></span>
           <span className={mini ? 'sr-only' : 'side-label'}>{t('nav.deconnexion')}</span>

@@ -1,0 +1,103 @@
+/* =====================================================================
+   Système visuel commun des maquettes CorIA (kit « CorIA-maquettes »).
+   Chargé après app.css : fond clair illustré, cartes en verre,
+   barre latérale bleu nuit, en-tête à pastilles rondes.
+   ===================================================================== */
+
+:root {
+  --ink-900: #0B1A3D;              /* encre */
+  --ink-700: #3D4C70;              /* texte secondaire */
+  --cyan-400: #4FD8F5;
+  --grad-primaire: linear-gradient(135deg, #3B82F6, #1D4ED8);
+  --nav-bg: linear-gradient(180deg, #0C2154 0%, #0A1A44 55%, #081538 100%);
+  --nav-text: #C9D6F5;
+  --nav-active: linear-gradient(90deg, #2F6CF0, #2457D6);
+  --success: #0B6B52;
+  --success-bg: #DCF5EE;
+  --urgence: #C01D1D;
+  --urgence-vif: #DC2626;
+  --carte-bg: rgba(255, 255, 255, 0.78);
+  --carte-bord: rgba(255, 255, 255, 0.95);
+  --carte-ombre: 0 12px 30px rgba(37, 72, 160, 0.10);
+  --radius: 22px;
+  --radius-lg: 24px;
+  --fond-page: linear-gradient(165deg, rgba(241, 245, 255, 0.55), rgba(230, 237, 252, 0.35)), url(/images/bg-clair.webp) center / cover no-repeat, #E6EDFC;
+}
+[data-theme='dark'] {
+  --success: #6EE7C4;
+  --success-bg: rgba(16, 185, 129, 0.16);
+  --urgence: #FCA5A5;
+  --carte-bg: rgba(16, 32, 68, 0.78);
+  --carte-bord: rgba(120, 160, 255, 0.16);
+  --carte-ombre: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --fond-page: linear-gradient(165deg, rgba(6, 13, 31, 0.9), rgba(6, 13, 31, 0.82)), url(/images/bg-clair.webp) center / cover no-repeat, #060D1F;
+}
+/* Lecture facile : pas de transparence, fond uni */
+[data-easy='true'] {
+  --carte-bg: var(--surface);
+  --carte-bord: var(--border);
+  --fond-page: var(--bg);
+}
+
+/* ---- Fond des pages de l'espace patient (calque fixe : pas de repeinte au défilement) ---- */
+.app { position: relative; isolation: isolate; }
+.app::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--fond-page); pointer-events: none; }
+
+/* ---- Cartes en verre ---- */
+.card {
+  background: var(--carte-bg); border: 1px solid var(--carte-bord); border-radius: var(--radius);
+  box-shadow: var(--carte-ombre);
+}
+.badge-success { background: var(--success-bg); color: var(--success); }
+.alert-success { background: var(--success-bg); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+
+/* ---- Bouton principal en dégradé : voir .btn dans components.css (--grad-primaire, --grad-survol) ---- */
+:root { --grad-survol: linear-gradient(135deg, #2F6FE8, #1A44C2); --shadow-glow: 0 12px 26px rgba(37, 99, 235, 0.30); }
+[data-theme='dark'] { --grad-primaire: linear-gradient(135deg, #93C5FD, #60A5FA); --grad-survol: linear-gradient(135deg, #BFDBFE, #93C5FD); }
+[data-easy='true'] { --grad-primaire: none; --grad-survol: none; }
+
+/* ---- Barre latérale bleu nuit ---- */
+.sidebar { width: 248px; padding: 28px 18px 22px; gap: 6px; border-radius: 0; box-shadow: 6px 0 30px -14px rgba(8, 22, 52, 0.6); }
+.side-brand { padding: 4px 0 22px; gap: 6px; }
+.side-brand svg { filter: none; }
+.side-brand-txt strong { font-size: 28px; }
+.side-brand-txt small { font-size: 13px; color: #A9BBE6; max-width: 10em; margin-inline: auto; }
+.side-nav { gap: 6px; }
+.side-link { min-height: 50px; padding: 0 16px; gap: 14px; border-radius: 14px; font-size: 16px; font-weight: 500; color: var(--nav-text); }
+.side-link.active { background: var(--nav-active); font-weight: 600; box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45); }
+.side-ico { color: currentColor; }
+.side-deco { flex: 1 1 auto; min-height: 40px; display: flex; align-items: center; justify-content: center; margin: 0; }
+.side-deco svg { width: 100%; max-width: 212px; height: auto; margin: 0; opacity: 1; }
+.side-deco path { fill: none; stroke-linecap: round; stroke-linejoin: round; filter: none; animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+.side-deco .fond { stroke: #3AA8FF; stroke-width: 2; opacity: 0.55; }
+.side-deco .trace { stroke: #7FE3FF; stroke-width: 3; opacity: 0.9; }
+.side-bottom { gap: 8px; border-top: 0; padding-top: 0; }
+.side-urgence { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 14px; background: rgba(239, 68, 68, 0.14); color: #FFD4D4; font-weight: 600; font-size: 15px; border: 1px solid rgba(248, 113, 113, 0.35); text-decoration: none; }
+.side-urgence:hover { background: rgba(239, 68, 68, 0.24); color: #fff; }
+.side-profile { padding: 12px; border-radius: 16px; }
+.side-logout { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; border-radius: 14px; border: 1px solid rgba(169, 187, 230, 0.3); background: transparent; color: var(--nav-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.side-logout:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.side-logout .side-ico { width: auto; }
+.sidebar[data-mini='true'] { width: var(--sidebar-mini); }
+.sidebar[data-mini='true'] .side-urgence, .sidebar[data-mini='true'] .side-logout { width: 56px; justify-content: center; padding: 0; }
+.sidebar[data-mini='true'] .side-profile { padding: 8px; }
+
+/* ---- En-tête : pastilles rondes, 190 bordé de rouge ---- */
+.topbar::before { background: color-mix(in srgb, #EEF3FF 55%, transparent); }
+[data-theme='dark'] .topbar::before { background: color-mix(in srgb, var(--bg) 80%, transparent); }
+.topbar-btn.icon-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; border: 0; background: rgba(255, 255, 255, 0.8); box-shadow: 0 6px 16px rgba(37, 72, 160, 0.12); color: var(--ink-900); }
+[data-theme='dark'] .topbar-btn.icon-btn { background: var(--glass); color: var(--text); }
+.topbar-btn[aria-pressed='true'] { color: #fff; background: var(--royal-600); background-image: var(--grad-primaire); }
+.urgence-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #F3C2C2; color: var(--urgence); font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: none; }
+.urgence-pill:hover { background: #FFF5F5; color: var(--urgence); }
+[data-theme='dark'] .urgence-pill { background: rgba(185, 28, 28, 0.2); border-color: rgba(248, 113, 113, 0.5); }
+.notif-dot { top: 9px; right: 10px; width: 9px; height: 9px; background: #EF4444; box-shadow: 0 0 0 2px #fff; }
+
+/* ---- Mobile : barre d'onglets en verre, Lecture facile toujours visible ---- */
+@media (max-width: 520px) {
+  .topbar-actions .easy-btn { display: inline-flex; }
+  .topbar-actions { gap: 6px; }
+}
+@media (max-width: 380px) {
+  .topbar .user-btn { display: none; }
+}

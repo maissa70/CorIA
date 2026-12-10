@@ -15,7 +15,6 @@ const Suivi = lazy(() => import('./pages/Suivi.jsx'))
 const Rapports = lazy(() => import('./pages/Rapports.jsx'))
 const Compare = lazy(() => import('./pages/Compare.jsx'))
 const Journal = lazy(() => import('./pages/Journal.jsx'))
-const Timeline = lazy(() => import('./pages/Timeline.jsx'))
 const Profile = lazy(() => import('./pages/Profile.jsx'))
 const Emergency = lazy(() => import('./pages/Emergency.jsx'))
 
@@ -32,7 +31,7 @@ function Chargement() {
 
 const TITRES = [
   ['/espace/assistant', 'Assistant IA'], ['/espace/ecg/import', 'Importer un ECG'], ['/espace/ecg/comparer', 'Comparer deux ECG'],
-  ['/espace/ecg/', 'Résultat ECG'], ['/espace/ecg', 'Analyse ECG'], ['/espace/suivi', 'Mon suivi'], ['/espace/chronologie', 'Historique'],
+  ['/espace/ecg/', 'Résultat ECG'], ['/espace/ecg', 'Analyse ECG'], ['/espace/suivi', 'Mon suivi'],
   ['/espace/rapports', 'Rapports'], ['/espace/journal', 'Journal des symptômes'], ['/espace/profil', 'Paramètres'],
   ['/espace/urgence', "Fiche d'urgence"], ['/espace', 'Accueil'], ['/connexion', 'Connexion'], ['/inscription', 'Inscription'],
 ]
@@ -93,7 +92,8 @@ export default function App() {
           <Route path="/espace/suivi" element={<Protege><Suivi /></Protege>} />
           <Route path="/espace/rapports" element={<Protege><Rapports /></Protege>} />
           <Route path="/espace/journal" element={<Protege><Journal /></Protege>} />
-          <Route path="/espace/chronologie" element={<Protege><Timeline /></Protege>} />
+          {/* Historique est fusionné dans Suivi (onglet Chronologie) */}
+          <Route path="/espace/chronologie" element={<Navigate to="/espace/suivi?onglet=chronologie" replace />} />
           <Route path="/espace/profil" element={<Protege><Profile /></Protege>} />
           <Route path="/espace/urgence" element={<Protege><Emergency /></Protege>} />
           <Route path="*" element={<Introuvable />} />

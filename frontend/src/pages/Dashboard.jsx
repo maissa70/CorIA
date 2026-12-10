@@ -257,7 +257,7 @@ export default function Dashboard() {
         <section className="card dash-activite reveal" style={{ '--d': 5 }} aria-labelledby="t-activite">
           <div className="card-head">
             <h2 id="t-activite"><span className="ico"><Icon name="clock" size={20} /></span> Activité récente</h2>
-            <Link className="link-arrow small" to="/espace/chronologie">Historique <Icon name="arrow" size={16} /></Link>
+            <Link className="link-arrow small" to="/espace/suivi?onglet=chronologie">Historique <Icon name="arrow" size={16} /></Link>
           </div>
           {d == null ? <ChargementCarte /> : d.chronologie.length === 0 ? (
             <div className="empty"><span className="ico"><Icon name="clock" size={28} /></span><strong>Rien pour l’instant</strong><span>Commencez par parler à CorIA.</span></div>
@@ -265,7 +265,7 @@ export default function Dashboard() {
             <ul className="activity">
               {d.chronologie.slice(0, 4).map((e, i) => (
                 <li key={i}>
-                  <Link to={e.lien ?? '/espace/chronologie'}>
+                  <Link to={e.lien ?? '/espace/suivi?onglet=chronologie'}>
                     <span className="ico" aria-hidden="true"><Icon name={ICONES_ACTIVITE[e.type] ?? 'clock'} size={20} /></span>
                     <span className="txt">
                       <strong>{e.titre}{(e.issue === 'urgence' || e.urgence) && <span className="badge badge-danger" style={{ marginInlineStart: 8 }}>190</span>}</strong>
