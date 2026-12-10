@@ -88,3 +88,92 @@
 
 /* Petite scène (mobile, cartes étroites) */
 .hs.compacte { --hs: 0.72; }
+
+/* =====================================================================
+   Résultat ECG : panneau « Ce que montre chaque onde » (classes .ow-*, maquette EcgResult)
+   ===================================================================== */
+.ow { --beat: 0.83s; position: relative; isolation: isolate; min-height: 380px; border-radius: 26px; overflow: hidden; padding: 22px; color: #E8EFFF; display: flex; flex-direction: column;
+  background: radial-gradient(circle at 50% 45%, #1C3F9A 0%, #0C2154 60%, #081538 100%); }
+.ow h2 { position: relative; z-index: 5; font-size: 19px; color: #fff; margin: 0; }
+.ow-intro { position: relative; z-index: 5; margin: 4px 0 0; font-size: 14px; color: #A9BBE6; }
+.ow-texte { position: relative; z-index: 5; margin: 10px 0 0; font-size: 14px; color: #C9D6F5; min-height: 2.8em; }
+.ow-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 230px; perspective: 900px; overflow-x: clip; }
+.ow-light { position: absolute; inset: -30px -20px; background: radial-gradient(48% 52% at 50% 46%, rgba(59, 130, 246, 0.55), rgba(37, 99, 235, 0.18) 45%, rgba(8, 21, 56, 0) 72%); z-index: 0; }
+/* masque sur un enfant non transformé (Chrome l'ignore sur un calque en 3D) */
+.ow-grid { position: absolute; left: 50%; bottom: -6px; width: 420px; height: 140px; margin-left: -210px; transform: rotateX(72deg); z-index: 0; }
+.ow-grid::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(125, 211, 252, 0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(125, 211, 252, 0.22) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
+.ow-orbit { position: absolute; left: 50%; top: 50%; width: min(270px, 82%); aspect-ratio: 1; transform: translate(-50%, -50%) rotateX(74deg); }
+.ow-orbit.b { z-index: 1; clip-path: inset(0 0 50% 0); }
+.ow-orbit.f { z-index: 4; clip-path: inset(50% 0 0 0); }
+.ow-orbit.s { width: min(220px, 66%); top: 44%; transform: translate(-50%, -50%) rotateX(68deg) rotateY(18deg); }
+.ow-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(125, 231, 255, 0.6); box-shadow: 0 0 12px rgba(79, 216, 245, 0.45); animation: ow-spin 24s linear infinite; }
+.ow-ring::after { content: ''; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #E0FBFF; box-shadow: 0 0 10px 3px rgba(79, 216, 245, 0.85); }
+.ow-orbit.s .ow-ring { border: 1px dashed rgba(147, 197, 253, 0.55); box-shadow: none; animation-duration: 36s; animation-direction: reverse; }
+.ow-concentric { position: absolute; left: 50%; top: 48%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; z-index: 0; animation: ow-spin 60s linear infinite;
+  background: repeating-radial-gradient(circle, rgba(125, 211, 252, 0) 0 30px, rgba(125, 211, 252, 0.12) 31px 32px);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.ow-breath { position: absolute; left: 50%; top: 46%; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle, rgba(248, 113, 113, 0.45), rgba(239, 68, 68, 0.12) 45%, rgba(239, 68, 68, 0) 70%); animation: ow-breath var(--beat) ease-in-out infinite; }
+.ow-shadow { position: absolute; left: 50%; bottom: 8px; width: 150px; height: 22px; margin-left: -75px; border-radius: 50%; background: radial-gradient(ellipse, rgba(2, 8, 28, 0.7), rgba(2, 8, 28, 0) 70%); z-index: 1; animation: ow-shadow 6s ease-in-out infinite; }
+.ow-pad { position: absolute; left: 50%; bottom: 2px; width: 220px; height: 46px; margin-left: -110px; border-radius: 50%; background: radial-gradient(ellipse, rgba(79, 216, 245, 0.5), rgba(59, 130, 246, 0.15) 55%, transparent 72%); z-index: 1; }
+.ow-pt { position: absolute; bottom: 20px; width: 4px; height: 4px; border-radius: 50%; background: #E0FBFF; box-shadow: 0 0 7px 2px rgba(79, 216, 245, 0.8); opacity: 0; z-index: 3; animation: ow-rise linear infinite; }
+.ow-float { position: relative; z-index: 3; margin-bottom: 22px; animation: ow-flt 6s ease-in-out infinite; }
+.ow-beat { position: relative; width: 190px; animation: ow-lub var(--beat) cubic-bezier(0.3, 0, 0.3, 1) infinite; transform-origin: 50% 58%; }
+.ow-beat img { display: block; width: 100%; height: auto; filter: saturate(1.08) contrast(1.06) drop-shadow(0 18px 22px rgba(2, 8, 28, 0.6)) drop-shadow(0 0 22px rgba(79, 216, 245, 0.35)); }
+.ow-m { position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url(/images/coeur-anatomique.webp) center / 100% 100% no-repeat; mask: url(/images/coeur-anatomique.webp) center / 100% 100% no-repeat; }
+.ow-rim { background: linear-gradient(245deg, rgba(103, 232, 249, 0.6) 0%, rgba(103, 232, 249, 0) 28%), linear-gradient(100deg, rgba(96, 165, 250, 0.45) 0%, rgba(96, 165, 250, 0) 22%), radial-gradient(34% 26% at 36% 30%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 70%);
+  mix-blend-mode: screen; animation: ow-spec var(--beat) ease-in-out infinite; }
+.ow-vess { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; }
+.ow-vess path { fill: none; stroke-linecap: round; stroke-width: 13; stroke-dasharray: 60 1600; opacity: 0.85; animation: ow-flow calc(var(--beat) * 3) linear infinite; }
+.ow-vess .a { stroke: #FFB4A8; }
+.ow-vess .v { stroke: #A5F3FF; }
+.ow-vess path:nth-child(2) { animation-delay: -0.6s; }
+.ow-vess path:nth-child(3) { animation-delay: -1.2s; }
+.ow-vess path:nth-child(4) { animation-delay: -1.8s; }
+.ow-vess path:nth-child(5) { animation-delay: -0.3s; }
+.ow-z { opacity: 0; transition: opacity 0.45s ease, transform 0.45s ease; mix-blend-mode: screen; }
+.ow-z i { position: absolute; border-radius: 50%; animation: ow-zone var(--beat) ease-in-out infinite; }
+.ow-zp i { width: 50%; height: 44%; background: radial-gradient(closest-side, rgba(253, 230, 138, 0.95), rgba(253, 230, 138, 0)); }
+.ow-zq i { left: 22%; top: 50%; width: 64%; height: 48%; background: radial-gradient(closest-side, rgba(255, 154, 60, 0.95), rgba(255, 154, 60, 0)); }
+.ow-zt i { left: 18%; top: 46%; width: 72%; height: 54%; background: radial-gradient(closest-side, rgba(94, 234, 212, 1), rgba(94, 234, 212, 0)); animation-duration: calc(var(--beat) * 2); }
+.ow-z.on { opacity: 1; }
+.ow-halo { position: absolute; inset: -14%; border-radius: 50%; opacity: 0; transition: opacity 0.45s ease; filter: blur(14px); z-index: -1; pointer-events: none; }
+.ow-halo.on { opacity: 1; }
+.ow-hp { background: radial-gradient(30% 26% at 26% 42%, rgba(253, 230, 138, 0.55), transparent 70%), radial-gradient(30% 26% at 76% 44%, rgba(253, 230, 138, 0.55), transparent 70%); }
+.ow-hq { background: radial-gradient(40% 32% at 52% 74%, rgba(255, 154, 60, 0.6), transparent 70%); }
+.ow-ht { background: radial-gradient(44% 36% at 52% 72%, rgba(94, 234, 212, 0.5), transparent 70%); }
+.ow-boutons { position: relative; z-index: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ow-btn { min-height: 56px; border-radius: 14px; border: 1px solid rgba(169, 187, 230, 0.4); background: rgba(255, 255, 255, 0.06); color: #E8EFFF; font: 600 14px var(--font); line-height: 1.3; cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: border-color 0.3s, background 0.3s, box-shadow 0.3s, transform 0.2s; }
+.ow-btn span { font-weight: 400; color: #A9BBE6; transition: color 0.3s; }
+.ow-btn:hover { border-color: rgba(186, 240, 255, 0.8); background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+.ow-btn:focus-visible { outline: 2px solid #7DD3FC; outline-offset: 2px; }
+.ow-btn[aria-pressed='true'] { color: #fff; border-color: var(--c); background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)); box-shadow: 0 0 0 1px var(--c), 0 0 18px var(--g), inset 0 0 14px var(--g); }
+.ow-btn[aria-pressed='true'] span { color: var(--t); }
+.ow-bp { --c: #FDE68A; --g: rgba(253, 230, 138, 0.45); --t: #FEF3C7; }
+.ow-bq { --c: #FF9A3C; --g: rgba(255, 154, 60, 0.45); --t: #FFD9B5; }
+.ow-bt { --c: #5EEAD4; --g: rgba(94, 234, 212, 0.4); --t: #CCFBF1; }
+/* Survol : aperçu de la zone survolée, la zone sélectionnée s'estompe */
+.ow:has(.ow-btn:hover) .ow-z.on, .ow:has(.ow-btn:hover) .ow-halo.on { opacity: 0.12; }
+.ow:has(.ow-bp:hover) .ow-z.ow-zp, .ow:has(.ow-bp:hover) .ow-halo.ow-hp,
+.ow:has(.ow-bq:hover) .ow-z.ow-zq, .ow:has(.ow-bq:hover) .ow-halo.ow-hq,
+.ow:has(.ow-bt:hover) .ow-z.ow-zt, .ow:has(.ow-bt:hover) .ow-halo.ow-ht { opacity: 1; }
+
+@keyframes ow-lub { 0% { transform: scale(1); } 9% { transform: scale(1.045, 1.035); } 17% { transform: scale(0.992); } 26% { transform: scale(1.025, 1.02); } 38%, 100% { transform: scale(1); } }
+@keyframes ow-breath { 0%, 38%, 100% { opacity: 0.5; transform: scale(0.94); } 10% { opacity: 1; transform: scale(1.06); } 26% { opacity: 0.8; transform: scale(1.02); } }
+@keyframes ow-spec { 0%, 38%, 100% { opacity: 0.75; } 10% { opacity: 1; } }
+@keyframes ow-zone { 0%, 38%, 100% { transform: scale(0.96); opacity: 0.75; } 10% { transform: scale(1.05); opacity: 1; } }
+@keyframes ow-flt { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes ow-shadow { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(0.84); opacity: 0.6; } }
+@keyframes ow-spin { to { transform: rotate(360deg); } }
+@keyframes ow-rise { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translate3d(var(--dx), -190px, 0); opacity: 0; } }
+@keyframes ow-flow { from { stroke-dashoffset: 1660; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ow *, .ow *::before, .ow *::after { animation: none !important; }
+  .ow-pt, .ow-vess { display: none; }
+  .ow-btn, .ow-z, .ow-halo { transition: none; }
+}
+[data-easy='true'] .ow-pt, [data-easy='true'] .ow-vess { display: none; }
+[data-easy='true'] .ow-btn { font-size: var(--fs-sm); -webkit-backdrop-filter: none; backdrop-filter: none; }
