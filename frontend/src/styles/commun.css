@@ -105,3 +105,8 @@
 /* Le conteneur principal reçoit le focus à chaque navigation (annonce aux lecteurs d'écran) :
    ce n'est pas un élément interactif, il n'affiche donc pas de contour. */
 main[tabindex='-1']:focus, main[tabindex='-1']:focus-visible { outline: none; }
+
+/* « Cœur et vues en 3D » désactivé (Paramètres, ou appareil lent) : scènes du cœur immobiles */
+[data-vues3d='false'] :is(.lh, .hs, .ow) *, [data-vues3d='false'] :is(.lh, .hs, .ow) *::before, [data-vues3d='false'] :is(.lh, .hs, .ow) *::after { animation: none !important; }
+[data-vues3d='false'] :is(.lh-pt, .lh-rip, .lh-hint, .hs-pt, .hs-vess, .hs-ripple, .ow-pt, .ow-vess) { display: none; }
+[data-vues3d='false'] :is(.lh-ecg, .hs-ecg) path { stroke-dasharray: none; }

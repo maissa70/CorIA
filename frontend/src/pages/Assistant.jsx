@@ -159,24 +159,12 @@ export default function Assistant() {
   }
 
   const prog = session?.progression
+  // Le thème en cours est le premier non abordé (affiché en surbrillance, comme dans la maquette)
+  const enCours = prog ? Object.keys(THEMES).find((k) => !prog.themes_abordes.includes(k)) : null
   return (
-    <div>
+    <div className="assistant3">
       {urgence && <UrgenceOverlay message={urgence} onFermer={() => setUrgence(null)} />}
-      <div className="page-head">
-        <div>
-          <h1>Consultation avec CorIA</h1>
-          <p>Votre assistante cardiologique. C’est une IA : elle vous oriente, elle ne pose pas de diagnostic.</p>
-        </div>
-        <div className="row">
-          {syntheseDisponible() && (
-            <button type="button" className="btn btn-secondary" aria-pressed={prefs.voix} onClick={() => { if (prefs.voix) arreterLecture(); toggle('voix') }}>
-              <Icon name="speaker" /> Lecture à voix haute
-            </button>
-          )}
-          <button type="button" className="btn" onClick={nouvelle}><Icon name="plus" /> Nouvelle consultation</button>
-        </div>
-      </div>
-      <div className="stack">
+      <div className="stack assistant3-principal">
         <PendingEcgCard compact />
         {session?.urgence && (
           <div className="alert alert-danger" role="alert">
@@ -184,122 +172,124 @@ export default function Assistant() {
             <p><strong>Alerte urgence active.</strong> Si ce n’est pas déjà fait, appelez le <a href="tel:190">190</a>.</p>
           </div>
         )}
-        <div className="consult">
-          <aside className="card consult-side hide-easy" aria-label="Mes consultations">
-            <h2 style={{ fontSize: 'var(--fs-lg)' }}><Icon name="history" style={{ display: 'inline', verticalAlign: '-4px' }} /> Mes consultations</h2>
-            {sessions.length === 0 ? <p className="muted small">Aucune consultation enregistrée.</p> : (
-              <ul className="consult-list">
-                {sessions.map((s) => (
-                  <li key={s.id}>
-                    <Link to={`/espace/assistant/${s.id}`} aria-current={String(s.id) === String(id) ? 'page' : undefined}>
-                      <span className="t">{s.urgence && <span className="badge badge-danger" style={{ marginInlineEnd: 6 }}>190</span>}{s.title}</span>
-                      <span className="d">{dateCourte(s.updated_at)}</span>
-                    </Link>
-                    <button type="button" className="btn btn-ghost icon-btn" aria-label={`Supprimer la consultation « ${s.title} »`} onClick={() => setASupprimer(s.id)}>
-                      <Icon name="trash" size={18} />
-                    </button>
+        <section className="card chat3" aria-label="Conversation">
+          <header className="chat3-tete">
+            <CoriaAvatar taille={52} etat={attente ? 'ecrit' : 'ecoute'} />
+            <div className="chat3-titre">
+              <h1>CorIA · consultation d’orientation</h1>
+              <p>Assistante virtuelle (IA). Elle vous oriente, elle ne pose pas de diagnostic.</p>
+            </div>
+            <span className="chat3-statut" role="status"><span className="point" aria-hidden="true" data-actif={attente} />{attente ? 'CorIA écrit…' : 'Disponible'}</span>
+            {syntheseDisponible() && (
+              <button type="button" className="chat3-rond" aria-pressed={prefs.voix} aria-label="Lecture à voix haute" title="Lecture à voix haute"
+                onClick={() => { if (prefs.voix) arreterLecture(); toggle('voix') }}>
+                <Icon name="speaker" size={20} />
+              </button>
+            )}
+            <button type="button" className="btn chat3-nouvelle" onClick={nouvelle}><Icon name="plus" size={18} /> Nouvelle consultation</button>
+          </header>
+          {prog && (
+            <div className="chat3-avancement hide-easy">
+              <span className="libelle" id="prog-label">Avancement : {prog.themes_abordes.length} / {prog.total} thèmes</span>
+              <div className="progress" role="progressbar" aria-labelledby="prog-label" aria-valuemin={0} aria-valuemax={100} aria-valuenow={prog.pourcentage}>
+                <span style={{ width: `${prog.pourcentage}%` }} />
+              </div>
+              <ul className="steps" aria-label="Thèmes">
+                {Object.entries(THEMES).map(([k, v]) => (
+                  <li key={k} data-done={prog.themes_abordes.includes(k)} data-encours={k === enCours}>
+                    {prog.themes_abordes.includes(k) ? '✓ ' : ''}{v}<span className="sr-only">{prog.themes_abordes.includes(k) ? ' (abordé)' : k === enCours ? ' (en cours)' : ' (pas encore abordé)'}</span>
                   </li>
                 ))}
               </ul>
-            )}
-          </aside>
-
-          <section className="card chat-panel" aria-label="Conversation">
-            <div className="chat-top">
-              <CoriaAvatar taille={52} etat={attente ? 'ecrit' : 'ecoute'} />
-              <span className="who"><strong>CorIA</strong><span className="small muted">Assistante cardiologique virtuelle (IA)</span></span>
-              <span className="badge badge-info badge-live" style={{ marginLeft: 'auto' }}>{attente ? 'Rédige…' : 'Disponible'}</span>
             </div>
-            {prog && (
-              <div style={{ padding: 'var(--space-3) var(--space-5)', borderBottom: '1px solid var(--border)' }} className="stack-sm hide-easy">
-                <div className="row between">
-                  <span className="label small" id="prog-label">Avancement de l’orientation</span>
-                  <span className="small muted">{prog.themes_abordes.length} / {prog.total} thèmes abordés</span>
+          )}
+          <div className="chat-log chat3-log" ref={journal} role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages de la conversation" tabIndex={0} data-testid="chat-log">
+            {session && messages.length === 0 && !attente && (
+              <div className="empty"><span className="ico"><Icon name="chat" size={28} /></span><strong>Prenons le temps d’en parler</strong><span>Décrivez ce que vous ressentez, avec vos mots.</span></div>
+            )}
+            {!session && !erreur && <div className="stack-sm" aria-hidden="true"><div className="skeleton" style={{ height: 52, width: '60%' }} /><div className="skeleton" style={{ height: 52, width: '45%', marginLeft: 'auto' }} /></div>}
+            {messages.map((m) => (
+              <div key={m.id} className={`msg ${m.role === 'user' ? 'msg-user' : ''}`}>
+                {m.role !== 'user' && <CoriaAvatar taille={36} className="hide-easy" />}
+                <div className={`bubble bubble-${m.role === 'user' ? 'user' : 'assistant'} ${m.content.startsWith(MESSAGE_190_DEBUT) ? 'bubble-urgence' : ''}`}>
+                  <span className="sr-only">{m.role === 'user' ? 'Vous : ' : 'CorIA : '}</span>
+                  {m.content}
+                  {m.sources?.length > 0 && <div className="bubble-meta"><Icon name="book" size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> Source : {m.sources.join(' · ')}</div>}
                 </div>
-                <div className="progress" role="progressbar" aria-labelledby="prog-label" aria-valuemin={0} aria-valuemax={100} aria-valuenow={prog.pourcentage}>
-                  <span style={{ width: `${prog.pourcentage}%` }} />
+              </div>
+            ))}
+            {attente && (
+              <div className="msg">
+                <CoriaAvatar taille={36} etat="ecrit" className="hide-easy" />
+                <div className="bubble bubble-assistant" role="status">
+                  <span className="typing" aria-hidden="true"><span style={{ '--i': 0 }} /><span style={{ '--i': 1 }} /><span style={{ '--i': 2 }} /></span>
+                  <span className="sr-only">CorIA écrit…</span> <span className="small muted">CorIA écrit…</span>
                 </div>
-                <ul className="steps" aria-label="Thèmes">
-                  {Object.entries(THEMES).map(([k, v]) => (
-                    <li key={k} data-done={prog.themes_abordes.includes(k)}>
-                      {prog.themes_abordes.includes(k) ? '✓ ' : ''}{v}<span className="sr-only">{prog.themes_abordes.includes(k) ? ' (abordé)' : ' (pas encore abordé)'}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
             )}
-            <div className="chat-log" ref={journal} role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages de la conversation" tabIndex={0} data-testid="chat-log">
-              {session && messages.length === 0 && !attente && (
-                <div className="empty"><span className="ico"><Icon name="chat" size={28} /></span><strong>Prenons le temps d’en parler</strong><span>Décrivez ce que vous ressentez, avec vos mots.</span></div>
-              )}
-              {!session && !erreur && <div className="stack-sm" aria-hidden="true"><div className="skeleton" style={{ height: 52, width: '60%' }} /><div className="skeleton" style={{ height: 52, width: '45%', marginLeft: 'auto' }} /></div>}
-              {messages.map((m) => (
-                <div key={m.id} className={`msg ${m.role === 'user' ? 'msg-user' : ''}`}>
-                  {m.role !== 'user' && <CoriaAvatar taille={36} className="hide-easy" />}
-                  <div className={`bubble bubble-${m.role === 'user' ? 'user' : 'assistant'} ${m.content.startsWith(MESSAGE_190_DEBUT) ? 'bubble-urgence' : ''}`}>
-                    <span className="sr-only">{m.role === 'user' ? 'Vous : ' : 'CorIA : '}</span>
-                    {m.content}
-                    {m.sources?.length > 0 && <div className="bubble-meta"><Icon name="book" size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> Sources : {m.sources.join(' · ')}</div>}
-                  </div>
+            {suggestions.length > 0 && (
+              <div className="reponses-rapides">
+                <span className="sr-only" id="sugg-aide">Réponses proposées : touchez-en une pour la copier dans le champ, modifiez-la si besoin, puis envoyez.</span>
+                <div role="group" aria-describedby="sugg-aide">
+                  {suggestions.map((s) => (
+                    <button key={s} type="button" onClick={() => { setTexte(s); champ.current?.focus() }}>{s}</button>
+                  ))}
                 </div>
-              ))}
-              {attente && (
-                <div className="msg">
-                  <CoriaAvatar taille={36} etat="ecrit" className="hide-easy" />
-                  <div className="bubble bubble-assistant" role="status">
-                    <span className="typing" aria-hidden="true"><span style={{ '--i': 0 }} /><span style={{ '--i': 1 }} /><span style={{ '--i': 2 }} /></span>
-                    <span className="sr-only">CorIA écrit…</span> <span className="small muted">CorIA écrit…</span>
-                  </div>
-                </div>
+              </div>
+            )}
+          </div>
+          <div className="chat3-pied">
+            <Synthese issue={issue} onExpliquer={aUnResultat ? () => envoyer('', 'explain-result') : null} />
+            {aUnResultat && !issue && (
+              <div><button type="button" className="btn btn-secondary btn-sm" onClick={() => envoyer('', 'explain-result')} disabled={attente}><Icon name="sparkle" size={18} /> Explique-moi mon résultat</button></div>
+            )}
+            {erreur && <p className="error-text" role="alert"><Icon name="alert" size={18} /> {erreur}</p>}
+            <form className="composer chat3-saisie" onSubmit={(e) => { e.preventDefault(); envoyer() }}>
+              <label htmlFor="message" className="sr-only">Votre message</label>
+              <textarea id="message" ref={champ} rows={1} maxLength={1000} value={texte} placeholder="Décrivez ce que vous ressentez…"
+                onChange={(e) => setTexte(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer() } }} />
+              {reconnaissanceDisponible() && (
+                <button type="button" className="chat3-micro" aria-pressed={!!ecoute} onClick={micro}
+                  aria-label={ecoute ? 'Arrêter la dictée' : 'Dicter mon message'}>
+                  <Icon name="mic" size={20} />
+                </button>
               )}
-            </div>
-            <div className="chat-foot">
-              <Synthese issue={issue} onExpliquer={aUnResultat ? () => envoyer('', 'explain-result') : null} />
-              {aUnResultat && !issue && (
-                <div><button type="button" className="btn btn-secondary btn-sm" onClick={() => envoyer('', 'explain-result')} disabled={attente}><Icon name="sparkle" size={18} /> Explique-moi mon résultat</button></div>
-              )}
-              {suggestions.length > 0 && (
-                <div className="stack-sm">
-                  <span className="small muted" id="sugg-aide">Propositions : touchez-en une pour la copier, modifiez-la si besoin, puis envoyez.</span>
-                  <div className="chips" role="group" aria-describedby="sugg-aide">
-                    {suggestions.map((s) => (
-                      <button key={s} type="button" className="chip" onClick={() => { setTexte(s); champ.current?.focus() }}>{s}</button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {erreur && <p className="error-text" role="alert"><Icon name="alert" size={18} /> {erreur}</p>}
-              <form className="composer" onSubmit={(e) => { e.preventDefault(); envoyer() }}>
-                <label htmlFor="message" className="sr-only">Votre message</label>
-                <textarea id="message" ref={champ} className="input" rows={2} maxLength={1000} value={texte} placeholder="Décrivez ce que vous ressentez…"
-                  onChange={(e) => setTexte(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer() } }} />
-                {reconnaissanceDisponible() && (
-                  <button type="button" className="btn btn-secondary icon-btn" aria-pressed={!!ecoute} onClick={micro}
-                    aria-label={ecoute ? 'Arrêter la dictée' : 'Dicter mon message'}>
-                    <Icon name="mic" />
-                  </button>
-                )}
-                <button type="submit" className="btn" disabled={attente || !texte.trim() || !session}>Envoyer <Icon name="send" size={18} /></button>
-              </form>
-            </div>
-          </section>
-
-          <aside className="card doc-panel hide-easy" aria-label="À propos de l’assistante">
-            <div className="doc-stage"><CoriaAvatar portrait etat={attente ? 'ecrit' : 'ecoute'} /></div>
-            <div className="stack-sm">
-              <strong style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--fs-lg)' }}>CorIA vous écoute</strong>
-              <p className="small muted" style={{ margin: 0 }}>Elle pose une question à la fois, s’appuie sur une base de connaissances cardiologiques et cite ses sources quand elle en utilise.</p>
-            </div>
-            <ul className="check-list small" style={{ textAlign: 'left' }}>
-              <li><Icon name="checkCircle" size={18} /> Orientation : rien d’inquiétant, ECG conseillé ou 190</li>
-              <li><Icon name="checkCircle" size={18} /> Les signes d’urgence sont détectés par des règles fixes, avant l’IA</li>
-              <li><Icon name="info" size={18} /> Aucun diagnostic, aucune prescription</li>
-            </ul>
-            <a className="btn btn-danger btn-sm" href="tel:190"><Icon name="phone" size={18} /> Urgence : 190</a>
-          </aside>
-        </div>
+              <button type="submit" className="btn" disabled={attente || !texte.trim() || !session}><span className="libelle-envoyer">Envoyer</span> <Icon name="send" size={18} /></button>
+            </form>
+          </div>
+        </section>
       </div>
+
+      <aside className="assistant3-cote" aria-label="Consultations et orientation">
+        <section className="card consult3" aria-labelledby="t-consult">
+          <h2 id="t-consult">Mes consultations</h2>
+          {sessions.length === 0 ? <p className="muted small" style={{ margin: 0 }}>Aucune consultation enregistrée.</p> : (
+            <ul className="consult-list">
+              {sessions.map((s) => (
+                <li key={s.id}>
+                  <Link to={`/espace/assistant/${s.id}`} aria-current={String(s.id) === String(id) ? 'page' : undefined}>
+                    <span className="t">{s.urgence && <span className="badge badge-danger" style={{ marginInlineEnd: 6 }}>190</span>}{s.title}</span>
+                    <span className="d">{dateCourte(s.updated_at)}{String(s.id) === String(id) ? ' · en cours' : ''}</span>
+                  </Link>
+                  <button type="button" className="btn btn-ghost icon-btn" aria-label={`Supprimer la consultation « ${s.title} »`} onClick={() => setASupprimer(s.id)}>
+                    <Icon name="trash" size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="oriente3" aria-labelledby="t-oriente">
+          <h2 id="t-oriente">Comment CorIA vous oriente</h2>
+          <ul>
+            <li>Une question à la fois, avec ses sources.</li>
+            <li>Trois issues possibles : rien d’inquiétant, un ECG conseillé, ou le 190.</li>
+            <li>Les signes d’urgence sont détectés par des règles fixes, avant l’IA.</li>
+          </ul>
+          <a className="oriente3-190" href="tel:190"><Icon name="phone" size={18} /> Urgence : appeler le 190</a>
+        </section>
+      </aside>
       <ConfirmDialog open={aSupprimer != null} titre="Supprimer cette consultation ?" danger confirmer="Supprimer définitivement"
         onConfirm={supprimer} onCancel={() => setASupprimer(null)}>
         <p>Les messages de cette consultation seront effacés. Cette action est définitive.</p>

@@ -38,7 +38,7 @@ export default function HeroHeart() {
   const { prefs } = usePrefs()
   const carte = useRef(null)
   const cadre = useRef(0)
-  const inclinable = () => !prefs.easy && !mouvementReduit() && !window.matchMedia?.('(hover: none)').matches
+  const inclinable = () => !prefs.easy && prefs.vues3d !== false && !mouvementReduit() && !window.matchMedia?.('(hover: none)').matches
 
   const bouger = (e) => {
     if (e.pointerType === 'touch' || !inclinable()) return
@@ -55,7 +55,7 @@ export default function HeroHeart() {
     if (carte.current) carte.current.style.transform = ''
   }
   useEffect(() => () => cancelAnimationFrame(cadre.current), [])
-  useEffect(() => { if (prefs.easy) aPlat() }, [prefs.easy])
+  useEffect(() => { if (prefs.easy || prefs.vues3d === false) aPlat() }, [prefs.easy, prefs.vues3d])
 
   return (
     <div className="hero-visual lh" onPointerMove={bouger} onPointerLeave={aPlat}>

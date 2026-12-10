@@ -3,7 +3,12 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 // Préférences d'affichage mémorisées sur l'appareil (aucune donnée de santé).
 const PrefsContext = createContext(null)
 const CLE = 'coria.prefs'
-const DEFAUT = { easy: false, theme: 'light', text: 'normal', voix: false, mini: false, avatar: 4 }
+/** Appareil peu puissant : les scènes 3D du cœur sont coupées d'office (modifiable dans Paramètres). */
+export function appareilLent() {
+  if (typeof navigator === 'undefined') return false
+  return (navigator.hardwareConcurrency ?? 8) <= 2 || (navigator.deviceMemory ?? 8) <= 2
+}
+const DEFAUT = { easy: false, theme: 'light', text: 'normal', voix: false, mini: false, avatar: 4, vues3d: !appareilLent() }
 
 function lire() {
   try {
@@ -20,6 +25,7 @@ export function PrefsProvider({ children }) {
     el.dataset.easy = String(prefs.easy)
     el.dataset.theme = prefs.theme
     el.dataset.text = prefs.text
+    el.dataset.vues3d = String(prefs.vues3d !== false)
     localStorage.setItem(CLE, JSON.stringify(prefs))
   }, [prefs])
   const value = useMemo(() => ({

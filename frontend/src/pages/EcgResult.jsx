@@ -126,7 +126,7 @@ export default function EcgResult() {
   }, [p?.id, id, relance]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // La vue 3D n'existe pas en Lecture facile ni sans WebGL : on revient au papier 2D
-  const vue3dPossible = webgl && !prefs.easy
+  const vue3dPossible = webgl && !prefs.easy && prefs.vues3d !== false
   useEffect(() => { if (!vue3dPossible) setVue('2d') }, [vue3dPossible])
 
   if (erreur && !p) return <div className="alert alert-danger" role="alert"><Icon name="alert" /><p>{erreur}</p></div>
@@ -216,7 +216,7 @@ export default function EcgResult() {
           <div className="bascule-vue" role="group" aria-label="Vue du tracé">
             <button type="button" aria-pressed={vue === '2d'} onClick={() => setVue('2d')}>Papier 2D</button>
             <button type="button" aria-pressed={vue === '3d'} onClick={() => setVue('3d')} disabled={!vue3dPossible || !signal}
-              title={!vue3dPossible ? (prefs.easy ? 'Indisponible en Lecture facile' : 'Votre appareil n’affiche pas la 3D') : undefined}>Relief 3D</button>
+              title={!vue3dPossible ? (prefs.easy ? 'Indisponible en Lecture facile' : prefs.vues3d === false ? 'Vues en 3D désactivées dans Paramètres' : 'Votre appareil n’affiche pas la 3D') : undefined}>Relief 3D</button>
           </div>
         </div>
         {expl.statut === 'pending' && <span className="generating small" role="status"><span className="typing" aria-hidden="true"><span style={{ '--i': 0 }} /><span style={{ '--i': 1 }} /><span style={{ '--i': 2 }} /></span> Calcul de la carte d’attribution…</span>}

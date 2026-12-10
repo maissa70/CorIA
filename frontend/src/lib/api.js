@@ -99,6 +99,27 @@ export async function telecharger(path, nomFichier) {
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
+/** Le navigateur sait-il partager un fichier (menu de partage natif) ? */
+export function partageFichierDisponible() {
+  try {
+    return typeof navigator !== 'undefined' && !!navigator.canShare
+      && navigator.canShare({ files: [new File([''], 'test.pdf', { type: 'application/pdf' })] })
+  } catch {
+    return false
+  }
+}
+
+/** Partage un PDF par le menu natif de l'appareil (messagerie, e-mail…). Annuler n'est pas une erreur. */
+export async function partagerPdf(path, nomFichier, titre) {
+  const res = await api(path, { raw: true })
+  const fichier = new File([await res.blob()], nomFichier, { type: 'application/pdf' })
+  try {
+    await navigator.share({ files: [fichier], title: titre })
+  } catch (e) {
+    if (e?.name !== 'AbortError') throw new ApiError(0, 'Le partage n’a pas pu se faire. Téléchargez le PDF puis envoyez-le.')
+  }
+}
+
 /** Envoi d'un formulaire avec la progression réelle du téléversement (0 → 1). Mêmes règles que api(). */
 export function envoyerAvecProgression(path, form, onProgression) {
   return new Promise((resoudre, rejeter) => {

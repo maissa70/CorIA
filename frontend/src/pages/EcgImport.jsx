@@ -5,9 +5,43 @@ import Icon from '../components/Icon.jsx'
 import PendingEcgCard from '../components/PendingEcgCard.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { envoyerAvecProgression } from '../lib/api.js'
-import { ACCEPT, MAX_MO, verifierFichiers } from '../lib/ecgFile.js'
+import { ACCEPT, lireFichierEcg, MAX_MO, verifierFichiers } from '../lib/ecgFile.js'
 
 const ETAPES = ['Déposer le fichier', 'Vérifier les réglages', 'Résultat']
+const SOURCE_FS = {
+  temps: (l) => `Détectée automatiquement : colonne « temps » du fichier, ${l.points.toLocaleString('fr-FR')} points`,
+  entete: (l) => `Lue dans l’en-tête WFDB : ${l.points != null ? `${l.points.toLocaleString('fr-FR')} points` : 'fréquence du fichier'}`,
+  estimee: (l) => `Estimée : ${l.points.toLocaleString('fr-FR')} points, en supposant un enregistrement standard de 10 s. Corrigez si besoin.`,
+}
+
+/** Aperçu de la dérivation II, dessiné à partir du fichier lui-même. */
+function ApercuTrace({ valeurs }) {
+  if (!valeurs?.length) return null
+  let lo = Infinity, hi = -Infinity
+  for (const v of valeurs) { if (v < lo) lo = v; if (v > hi) hi = v }
+  const k = 60 / (hi - lo || 1)
+  const d = valeurs.map((v, i) => `${i ? 'L' : 'M'}${((i / (valeurs.length - 1)) * 600).toFixed(1)} ${(65 - (v - lo) * k).toFixed(1)}`).join(' ')
+  return <svg viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d={d} vectorEffect="non-scaling-stroke" /></svg>
+}
+
+/** Colonne d'aide bleu nuit (maquette) : carte flottante en 3D et conseils. */
+function AideFichier() {
+  return (
+    <aside className="aide-fichier" aria-labelledby="t-aide">
+      <div className="carte-3d" aria-hidden="true">
+        <div className="face" />
+        <div className="cadre"><svg viewBox="0 0 230 80"><path d="M0 46 H60 L68 46 L74 30 L82 66 L90 10 L98 56 L104 46 H230" /></svg></div>
+        <div className="dos" />
+      </div>
+      <h2 id="t-aide">Où trouver mon fichier ?</h2>
+      <ul>
+        <li>Demandez l’export numérique au centre d’examen (pas une photo ni un PDF).</li>
+        <li>WFDB : déposez les deux fichiers .hea et .dat ensemble.</li>
+        <li>Un signal trop bruité n’est jamais interprété.</li>
+      </ul>
+    </aside>
+  )
+}
 
 /** Étapes réellement exécutées par le serveur, dans l'ordre (voir backend/app/routers/ecg.py, /upload). */
 const pipeline = (modele) => [
@@ -77,7 +111,22 @@ export default function EcgImport() {
   const [envoi, setEnvoi] = useState(false)
   const [progression, setProgression] = useState(0)
   const [inexploitable, setInexploitable] = useState(null)
+  const [lecture, setLecture] = useState(null)
   const input = useRef(null)
+
+  // Lecture du fichier choisi : fréquence (avec sa source), unité probable et aperçu
+  useEffect(() => {
+    setLecture(null)
+    if (!fichiers.length || !format) return undefined
+    let actif = true
+    lireFichierEcg(fichiers, format).then((l) => {
+      if (!actif || !l) return
+      setLecture(l)
+      if (l.fs) setFs(l.fs)
+      if (l.unite) setUnite(l.unite.unite)
+    })
+    return () => { actif = false }
+  }, [fichiers, format])
 
   const choisir = (liste) => {
     const r = verifierFichiers(liste)
@@ -113,21 +162,27 @@ export default function EcgImport() {
   const taille = fichiers.reduce((s, f) => s + f.size, 0)
 
   return (
-    <div className="stack" style={{ maxWidth: 980, marginInline: 'auto' }}>
+    <div className="stack import3">
       <PendingEcgCard compact />
       <div className="page-head">
         <div>
           <Link to="/espace/ecg" className="link-arrow small"><Icon name="arrowLeft" size={16} /> Analyse ECG</Link>
           <h1>Importer mon ECG</h1>
-          <p>Uniquement un ECG numérique 12 dérivations : CSV, WFDB (.hea + .dat) ou NPY.</p>
+          <p>Un ECG numérique 12 dérivations : CSV, WFDB (.hea + .dat) ou NPY, {MAX_MO} Mo maximum.</p>
         </div>
       </div>
       <ol className="stepper" aria-label="Étapes">
-        {ETAPES.map((e, i) => <li key={e} aria-current={i === etape ? 'step' : undefined} data-done={i < etape}>{e}</li>)}
+        {ETAPES.map((e, i) => (
+          <li key={e} aria-current={i === etape ? 'step' : undefined} data-done={i < etape}>
+            <span className="num" aria-hidden="true">{i < etape ? '✓' : i + 1}</span>{i < etape && i === 0 ? 'Fichier déposé' : e}
+            {i < etape && <span className="sr-only"> (terminé)</span>}
+          </li>
+        ))}
       </ol>
       {erreur && <div className="alert alert-danger" role="alert" data-testid="erreur-import"><Icon name="alert" /><p>{erreur}</p></div>}
 
       {etape === 0 && (
+        <div className="import3-grille">
         <section className="stack" aria-labelledby="e1">
           <h2 id="e1" className="sr-only">1. Déposez votre fichier ECG</h2>
           <div className="dropzone" data-over={survol}
@@ -156,51 +211,68 @@ export default function EcgImport() {
             <a className="btn btn-secondary" href="/api/ecg/template.csv" download><Icon name="download" /> Télécharger un CSV modèle</a>
           </details>
         </section>
+        <AideFichier />
+        </div>
       )}
 
       {etape === 1 && !envoi && (
-        <section className="card stack" aria-labelledby="e2">
-          <h2 id="e2">2. Vérifiez les réglages</h2>
-          <div className="rec-item" style={{ background: 'var(--surface-2)' }}>
-            <span className="ico" aria-hidden="true"><Icon name="file" size={20} /></span>
-            <span className="txt"><strong>{fichiers.map((f) => f.name).join(' + ')}</strong><span>{format.toUpperCase()} · {(taille / 1024).toFixed(0)} Ko · format vérifié</span></span>
-            <span className="badge badge-success"><Icon name="check" size={14} /> Valide</span>
-          </div>
-          {format === 'wfdb' ? (
-            <p className="alert alert-info"><Icon name="info" /> La fréquence et l’unité sont lues dans l’en-tête WFDB.</p>
-          ) : (
-            <div className="grid-2">
-              <div className="field">
-                <label htmlFor="fs">Fréquence d’échantillonnage (Hz)</label>
-                <span className="hint" id="fs-hint">Souvent 100, 250 ou 500. Ignorée si votre CSV contient une colonne « temps ».</span>
-                <input id="fs" className="input" type="number" min={50} max={5000} value={fs} aria-describedby="fs-hint" onChange={(e) => setFs(Number(e.target.value))} />
-              </div>
-              <fieldset>
-                <legend>Unité du signal</legend>
-                <div className="segmented" role="group" aria-label="Unité du signal">
-                  {['mV', 'µV'].map((u) => <button key={u} type="button" aria-pressed={unite === u} onClick={() => setUnite(u)}>{u}</button>)}
+        <div className="import3-grille">
+          <section className="card reglages" aria-labelledby="e2">
+            <h2 id="e2">2. Vérifiez les réglages</h2>
+            <div className="fichier-valide">
+              <span className="type" aria-hidden="true">{format === 'wfdb' ? 'WFDB' : format.toUpperCase()}</span>
+              <span className="txt">
+                <strong>{fichiers.map((f) => f.name).join(' + ')}</strong>
+                <span>{(taille / 1024).toFixed(0)} Ko{lecture?.derivations ? ` · ${lecture.derivations} dérivations` : ''}{lecture?.points ? ` · ${lecture.points.toLocaleString('fr-FR')} points` : ''}</span>
+              </span>
+              <span className="pastille ok"><Icon name="check" size={14} /> Valide</span>
+            </div>
+            {format === 'wfdb' ? (
+              <p className="alert alert-info" style={{ margin: 0 }}><Icon name="info" /> La fréquence ({lecture?.fs ? `${lecture.fs} Hz` : 'du fichier'}) et l’unité sont lues dans l’en-tête WFDB.</p>
+            ) : (
+              <div className="reglages-champs">
+                <div className="field">
+                  <label htmlFor="fs">Fréquence d’échantillonnage</label>
+                  <div className="champ-unite"><input id="fs" type="number" min={50} max={5000} value={fs} aria-describedby="fs-hint" onChange={(e) => setFs(Number(e.target.value))} /><span>Hz</span></div>
+                  <span className={`hint ${lecture?.source === 'temps' ? 'detecte' : ''}`} id="fs-hint">
+                    {lecture?.source ? SOURCE_FS[lecture.source](lecture) : 'Souvent 100, 250 ou 500 Hz. Ignorée si votre CSV contient une colonne « temps ».'}
+                  </span>
                 </div>
-              </fieldset>
+                <fieldset>
+                  <legend>Unité du signal</legend>
+                  <div className="bascule-vue" role="group" aria-label="Unité du signal">
+                    {['mV', 'µV'].map((u) => <button key={u} type="button" aria-pressed={unite === u} onClick={() => setUnite(u)}>{u}</button>)}
+                  </div>
+                  <span className="hint">Amplitudes typiques en mV : 0,5 à 2{lecture?.unite ? ` · votre fichier : ${lecture.unite.min.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} à ${lecture.unite.max.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}` : ''}</span>
+                </fieldset>
+              </div>
+            )}
+            {lecture?.apercu?.length > 1 && (
+              <div className="apercu-trace">
+                <div className="apercu-tete"><span>Aperçu · dérivation II</span><span>{lecture.fs ? `0 – ${Math.min(10, Math.round((lecture.points ?? 0) / lecture.fs))} s` : 'début du fichier'}</span></div>
+                <ApercuTrace valeurs={lecture.apercu} />
+              </div>
+            )}
+            <details className="disclosure hide-easy">
+              <summary>Options avancées</summary>
+              <div className="field">
+                <label htmlFor="modele">Modèle d’analyse</label>
+                <select id="modele" className="input" value={modele} onChange={(e) => setModele(e.target.value)}>
+                  <option value="ResNet1D">ResNet1D (par défaut, recommandé)</option>
+                  <option value="Transformer">Transformer</option>
+                </select>
+              </div>
+            </details>
+            <p className="small muted" style={{ margin: 0 }}>En lançant l’analyse, ce fichier est enregistré dans votre dossier. Vous pouvez le supprimer à tout moment.</p>
+            <div className="row reglages-actions">
+              <button type="button" className="btn btn-lg" onClick={analyser} disabled={envoi || !(fs >= 50 && fs <= 5000)}>
+                Analyser mon ECG <Icon name="arrow" />
+              </button>
+              <button type="button" className="btn btn-secondary btn-lg" onClick={recommencer}>Changer de fichier</button>
             </div>
-          )}
-          <details className="disclosure hide-easy">
-            <summary>Options avancées</summary>
-            <div className="field">
-              <label htmlFor="modele">Modèle d’analyse</label>
-              <select id="modele" className="input" value={modele} onChange={(e) => setModele(e.target.value)}>
-                <option value="ResNet1D">ResNet1D (par défaut, recommandé)</option>
-                <option value="Transformer">Transformer</option>
-              </select>
-            </div>
-          </details>
-          <p className="small muted">En analysant ce fichier, il est enregistré dans votre dossier. Vous pourrez le supprimer avec votre compte.</p>
-          <div className="row">
-            <button type="button" className="btn btn-ghost" onClick={recommencer}><Icon name="arrowLeft" /> Changer de fichier</button>
-            <button type="button" className="btn btn-lg" onClick={analyser} disabled={envoi || !(fs >= 50 && fs <= 5000)}>
-              <Icon name="sparkle" /> Analyser mon ECG
-            </button>
-          </div>
-        </section>
+          </section>
+          <AideFichier />
+        </div>
       )}
 
       {envoi && <Analyse modele={modele} envoi={progression} />}

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon, { Logo } from '../components/Icon.jsx'
-import { api, telecharger } from '../lib/api.js'
+import { api, partageFichierDisponible, partagerPdf, telecharger } from '../lib/api.js'
 import { dateCourte, dateLongue, ISSUES, NOMS_CLASSES, quand } from '../lib/format.js'
 import { QUALITE, resumeRecord } from './EcgHub.jsx'
 
-const TYPES = { consultation: 'Préparation de consultation', resultat: 'Résultat ECG', export: 'Export complet' }
 const FILTRES = { tout: 'Tous', resultat: 'Résultats ECG', consultation: 'Consultation', export: 'Export' }
 
 /** Aperçu fidèle aux données affichées par l'application ; le PDF reste la référence. */
@@ -94,14 +93,14 @@ export default function Rapports() {
 
   const rapports = records == null ? null : [
     { cle: 'consultation', type: 'consultation', titre: 'Préparer ma consultation', date: null, resume: 'Symptômes, orientations, derniers ECG et questions pour votre médecin.',
-      statut: ['Prêt', 'badge-success'], chemin: '/reports/consultation.pdf', fichier: 'preparer_ma_consultation_coria.pdf', icone: 'stethoscope' },
+      statut: ['Prêt', 'badge-success'], chemin: '/reports/consultation.pdf', fichier: 'preparer_ma_consultation_coria.pdf', feuille: 'PDF', principal: true },
     ...records.filter((r) => r.prediction_id).map((r) => ({
       cle: `p${r.prediction_id}`, type: 'resultat', prediction_id: r.prediction_id, titre: `Résultat ECG du ${dateCourte(r.created_at)}`, date: r.created_at,
       resume: resumeRecord(r), statut: [QUALITE[r.qc_statut] ?? r.qc_statut, r.qc_statut === 'ok' ? 'badge-success' : 'badge-warning'],
-      chemin: `/reports/predictions/${r.prediction_id}.pdf`, fichier: `resultat_ecg_coria_${r.prediction_id}.pdf`, icone: 'pulse',
+      chemin: `/reports/predictions/${r.prediction_id}.pdf`, fichier: `resultat_ecg_coria_${r.prediction_id}.pdf`, feuille: 'ECG',
     })),
     { cle: 'export', type: 'export', titre: 'Export de toutes mes données', date: null, resume: 'Toutes vos données CorIA dans un seul document lisible.',
-      statut: ['Prêt', 'badge-success'], chemin: '/reports/export.pdf', fichier: 'mes_donnees_coria.pdf', icone: 'download' },
+      statut: null, chemin: '/reports/export.pdf', fichier: 'mes_donnees_coria.pdf', feuille: 'PDF' },
   ]
   const liste = (rapports ?? []).filter((r) => filtre === 'tout' || r.type === filtre)
   const actif = (rapports ?? []).find((r) => r.cle === choisi) ?? liste[0] ?? null
@@ -110,15 +109,19 @@ export default function Rapports() {
     setErreur(''); setEnCours(r.cle)
     try { await telecharger(r.chemin, r.fichier) } catch (e) { setErreur(e.message) } finally { setEnCours(null) }
   }
+  const [partage] = useState(partageFichierDisponible)
+  const partager = async (r) => {
+    setErreur(''); setEnCours(r.cle)
+    try { await partagerPdf(r.chemin, r.fichier, r.titre) } catch (e) { setErreur(e.message) } finally { setEnCours(null) }
+  }
 
   return (
-    <div className="stack">
+    <div className="stack rapports3">
       <div className="page-head">
         <div>
           <h1>Rapports</h1>
-          <p>Vos documents prêts à partager avec un professionnel de santé, en PDF.</p>
+          <p>Des documents prêts à remettre à un professionnel de santé, en PDF.</p>
         </div>
-        <Link className="btn btn-secondary" to="/espace/urgence"><Icon name="shield" /> Fiche d’urgence</Link>
       </div>
       {erreur && <div className="alert alert-danger" role="alert"><Icon name="alert" /><p>{erreur}</p></div>}
 
@@ -126,29 +129,28 @@ export default function Rapports() {
         {Object.entries(FILTRES).map(([k, v]) => <button key={k} type="button" className="chip" aria-pressed={filtre === k} onClick={() => setFiltre(k)}>{v}</button>)}
       </div>
 
-      <div className="report-grid">
-        <section className="card" aria-labelledby="t-biblio">
-          <div className="card-head"><h2 id="t-biblio"><span className="ico"><Icon name="report" size={20} /></span> Bibliothèque</h2><span className="small muted">{rapports ? `${liste.length} document${liste.length > 1 ? 's' : ''}` : ''}</span></div>
+      <div className="rapports3-grille">
+        <section aria-labelledby="t-biblio" className="rapports3-liste">
+          <h2 id="t-biblio" className="sr-only">Mes documents{rapports ? ` (${liste.length})` : ''}</h2>
           {rapports == null ? (
-            <div className="stack-sm" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 72 }} />)}</div>
+            <div className="stack-sm" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 96 }} />)}</div>
           ) : liste.length === 0 ? (
-            <div className="empty">
+            <div className="card empty">
               <span className="ico"><Icon name="pulse" size={28} /></span>
               <strong>Aucun résultat ECG</strong>
               <span>Importez un ECG : son compte rendu PDF apparaîtra ici.</span>
               <Link className="btn" to="/espace/ecg/import">Importer un ECG</Link>
             </div>
           ) : (
-            <ul className="stack-sm" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            <ul>
               {liste.map((r) => (
-                <li key={r.cle} className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
-                  <button type="button" className="report-item" aria-pressed={actif?.cle === r.cle} onClick={() => setChoisi(r.cle)}>
-                    <span className="ico" aria-hidden="true"><Icon name={r.icone} size={20} /></span>
+                <li key={r.cle} className="doc3-ligne">
+                  <button type="button" className="doc3" aria-pressed={actif?.cle === r.cle} onClick={() => setChoisi(r.cle)}>
+                    <span className={`feuille ${r.principal ? 'principale' : ''}`} aria-hidden="true">{r.feuille}</span>
                     <span className="txt">
                       <strong>{r.titre}</strong>
-                      <span>{TYPES[r.type]}{r.date ? ` · ${quand(r.date)}` : ''}</span>
-                      <span className="resume">{r.resume}</span>
-                      <span className={`badge ${r.statut[1]}`}>{r.statut[0]}</span>
+                      <span>{r.date ? `${quand(r.date)} · ` : ''}{r.resume}</span>
+                      {r.statut && <span className={`badge ${r.statut[1]}`}>{r.statut[0]}</span>}
                     </span>
                   </button>
                   <button type="button" className="btn btn-ghost icon-btn" aria-label={`Télécharger le PDF : ${r.titre}`} onClick={() => pdf(r)} disabled={enCours === r.cle}>
@@ -156,6 +158,15 @@ export default function Rapports() {
                   </button>
                 </li>
               ))}
+              <li className="doc3-ligne">
+                <Link className="doc3 urgence" to="/espace/urgence">
+                  <span className="feuille urgence" aria-hidden="true"><Icon name="shieldCheck" size={26} /></span>
+                  <span className="txt">
+                    <strong>Fiche d’urgence</strong>
+                    <span>À montrer aux secours : allergies, traitements, contact.</span>
+                  </span>
+                </Link>
+              </li>
             </ul>
           )}
         </section>
@@ -164,9 +175,12 @@ export default function Rapports() {
           <div className="row between">
             <h2 id="t-apercu" style={{ margin: 0 }}>Aperçu</h2>
             {actif && (
-              <button type="button" className="btn" onClick={() => pdf(actif)} disabled={enCours === actif.cle}>
-                <Icon name="download" /> {enCours === actif.cle ? 'Préparation…' : 'Télécharger le PDF'}
-              </button>
+              <div className="row">
+                {partage && <button type="button" className="btn btn-secondary" onClick={() => partager(actif)} disabled={enCours === actif.cle}><Icon name="share" /> Partager</button>}
+                <button type="button" className="btn" onClick={() => pdf(actif)} disabled={enCours === actif.cle}>
+                  <Icon name="download" /> {enCours === actif.cle ? 'Préparation…' : 'Télécharger le PDF'}
+                </button>
+              </div>
             )}
           </div>
           {actif ? <Apercu rapport={actif} tdb={tdb} /> : <div className="card empty"><span>Choisissez un document pour l’aperçu.</span></div>}

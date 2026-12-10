@@ -15,6 +15,7 @@ import './styles/auth.css'
 import './styles/scene-coeur.css'
 import './styles/tableau.css'
 import './styles/resultat.css'
+import './styles/pages.css'
 
 setLangue('fr')
 createRoot(document.getElementById('root')).render(
