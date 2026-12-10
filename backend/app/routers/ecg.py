@@ -64,8 +64,18 @@ def _prediction(db: Session, user: User, pid: int) -> Prediction:
     return p
 
 
+def qc_derivations(qc: dict | None) -> dict | None:
+    """Dérivations sans défaut au contrôle qualité (statut « ok ») sur le total contrôlé."""
+    derivs = (qc or {}).get("derivations") or {}
+    if not isinstance(derivs, dict) or not derivs:
+        return None
+    ok = sum(1 for d in derivs.values() if isinstance(d, dict) and d.get("statut") == "ok")
+    return {"ok": ok, "total": len(derivs)}
+
+
 def record_dict(r: EcgRecord, p: Prediction | None) -> dict:
     return {"id": r.id, "format": r.format, "fs": r.fs, "unite": r.unite, "qc_statut": r.qc_statut,
+            "qc_derivations": qc_derivations(r.qc),
             "created_at": r.created_at.isoformat(), "request_id": r.request_id,
             "prediction_id": p.id if p else None,
             "positifs": p.positifs if p else [], "modele": p.modele if p else None}
