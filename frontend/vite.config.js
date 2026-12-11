@@ -11,6 +11,8 @@ export default defineConfig({
   },
   preview: {
     port: 4173,
+    // Démonstration publique par tunnel Cloudflare (adresse https://….trycloudflare.com)
+    allowedHosts: ['.trycloudflare.com'],
     proxy: { '/api': { target: process.env.CORIA_API ?? 'http://127.0.0.1:8000', changeOrigin: false } },
   },
   test: {
