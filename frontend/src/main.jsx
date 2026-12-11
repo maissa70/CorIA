@@ -18,6 +18,15 @@ import './styles/resultat.css'
 import './styles/pages.css'
 
 setLangue('fr')
+
+// Application installable (PWA) : le service worker n'est actif qu'en version compilée,
+// pour ne pas gêner le rechargement à chaud en développement.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
