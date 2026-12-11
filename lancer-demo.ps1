@@ -47,10 +47,13 @@ $processus = @()
 try {
   # --- 1. Frontend ---------------------------------------------------------
   Write-Host "1/4  Construction du frontend..." -ForegroundColor Cyan
+  # Windows PowerShell 5.1 transforme tout texte écrit sur stderr par un programme externe en erreur :
+  # avec « Stop », un simple avertissement de Vite arrêterait le script. On le tolère le temps de l'appel.
   Push-Location (Join-Path $racine 'frontend')
-  & npm.cmd run build *> (Join-Path $logs 'build.log')
-  if ($LASTEXITCODE -ne 0) { Pop-Location; throw "La construction du frontend a échoué (voir demo-logs\build.log)." }
-  Pop-Location
+  $ErrorActionPreference = 'Continue'
+  try { & npm.cmd run build *> (Join-Path $logs 'build.log'); $code = $LASTEXITCODE }
+  finally { $ErrorActionPreference = 'Stop'; Pop-Location }
+  if ($code -ne 0) { throw "La construction du frontend a échoué (voir demo-logs\build.log)." }
 
   # --- 2. Backend de démonstration ------------------------------------------
   Write-Host "2/4  Démarrage du backend (chargement des modèles, ~30 s)..." -ForegroundColor Cyan
@@ -107,6 +110,7 @@ try {
   }
 }
 finally {
+  $ErrorActionPreference = 'Continue'
   Write-Host "Arrêt des services..." -ForegroundColor Cyan
   foreach ($p in $processus) { if ($p -and -not $p.HasExited) { & taskkill.exe /PID $p.Id /T /F *> $null } }
 }
