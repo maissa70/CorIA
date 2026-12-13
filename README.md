@@ -19,7 +19,6 @@ CorIA/
 │   ├── alembic/       migrations
 │   └── tests/         pytest
 ├── frontend/          React 19 + Vite (design system CSS, three.js en différé), Vitest, Playwright
-├── CorIA-assistant/   ancien assistant (conservé jusqu'à validation)
 ├── CorIA-prédiction/  pipeline ML, artefacts et données (lus par le backend, jamais modifiés)
 └── docs/              ARCHITECTURE, DECISIONS, PROGRESSION, RAPPORT_FINAL
 ```
@@ -76,12 +75,7 @@ cd frontend; npx playwright install chromium; npm.cmd run e2e   # 3 parcours E2E
 
 ## Captures d'écran
 
-Les captures sont générées par les tests E2E dans `docs/captures/` (accueil, tableau de bord, assistant, résultat ECG, Lecture facile).
-
-![Accueil](docs/captures/accueil.png)
-![Tableau de bord avec demande d'ECG en attente](docs/captures/tableau-de-bord.png)
-![Assistant](docs/captures/assistant.png)
-![Résultat ECG et visualiseur](docs/captures/resultat.png)
+Les tests E2E (`npm.cmd run e2e`) génèrent des captures d'écran dans `docs/captures/` : accueil, tableau de bord, assistant, résultat ECG, Lecture facile.
 
 ## Sécurité et données de santé
 

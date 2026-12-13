@@ -144,7 +144,7 @@ Voir [DECISIONS.md](DECISIONS.md). Les plus structurantes :
 - **ECG réels.** Les tests de bout en bout utilisent un ECG simulé (neurokit2) ; les formats WFDB et NPY sont testés sur des fichiers synthétiques. Aucun export réel d'un appareil tunisien n'a été essayé.
 - **Pas de HTTPS ni de déploiement** : configuration de production documentée dans le README, mais non réalisée.
 - **Validation clinique** : aucune. Le seuil de l'objectif Lighthouse sur ordinateur (91) est atteint de peu.
-- **Anciens dossiers** : `CorIA-assistant/` et `CorIA-prédiction/` sont toujours présents (règle 7) ; leur suppression reste à décider.
+- **Anciens dossiers** : `CorIA-assistant/` a été retiré après validation de la fusion (son code est repris dans `backend/`) ; `CorIA-prédiction/` est conservé.
 - **`PROMPT_CLAUDE_CODE_CorIA.md`** n'est pas versionné ; c'est à vous de choisir si vous l'ajoutez.
 
 ---

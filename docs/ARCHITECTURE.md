@@ -53,7 +53,7 @@ CorIA/
 └── README.md
 ```
 
-`CorIA-assistant/` et `CorIA-prédiction/` restent en place, sans modification. Le backend lit le code ML **directement** dans `CorIA-prédiction/` (`src/`, `code/`, `artefacts/`, `data/norm_stats.json`), avec des chemins configurables (`CORIA_ML_ROOT`).
+`CorIA-prédiction/` reste en place, sans modification (l'ancien `CorIA-assistant/`, entièrement repris dans `backend/`, a été retiré une fois la fusion validée). Le backend lit le code ML **directement** dans `CorIA-prédiction/` (`src/`, `code/`, `artefacts/`, `data/norm_stats.json`), avec des chemins configurables (`CORIA_ML_ROOT`).
 
 ## 3. Schéma de la base
 
