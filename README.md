@@ -8,10 +8,25 @@ CorIA est une application web qui accompagne un patient de la première question
 
 > **CorIA est un projet étudiant. Ce n'est pas un dispositif médical et il ne pose aucun diagnostic.** En cas de douleur dans la poitrine, de malaise ou d'essoufflement : appelez le **190**.
 
+## Équipe
+
+- Maissa Guezzi
+- Mariem Werghemmi
+- Nour Amri
+- Ikram Benali
+- Mohamed Baazeoui
+- Nour Harizi
+
+## Démo vidéo
+
+[![Démo vidéo de CorIA : cliquer pour la regarder](docs/captures/accueil.png)](docs/demo/CorIA-demo.mp4)
+
+**[▶ Regarder la démo (6 min 52 s)](docs/demo/CorIA-demo.mp4)** : une patiente parcourt toutes les fonctionnalités dans la vraie application (assistante IA, alerte 190, import et analyse d'ECG, visualiseur, comparaison, suivi, paramètres, isolation entre patients), avec des sous-titres explicatifs.
+
 ## Sommaire
 
 1. [Fonctionnalités](#1-fonctionnalités)
-2. [Captures d'écran](#2-captures-décran)
+2. [Captures d'écran](#2-captures-décran) (et [démo vidéo](#démo-vidéo))
 3. [Installation](#3-installation)
 4. [Lancement](#4-lancement)
 5. [Utilisation : parcours de démonstration](#5-utilisation--parcours-de-démonstration)
@@ -206,6 +221,7 @@ CorIA/
 │   ├── exemples_test/       ECG d'exemple pour la démo
 │   └── app.py               première interface Streamlit (remplacée par l'application web)
 ├── docs/captures/           captures d'écran générées par les tests E2E
+├── docs/demo/               vidéo de démonstration
 ├── lancer-demo.ps1          démonstration publique en un clic
 └── .env.example             modèle de configuration
 ```
