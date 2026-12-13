@@ -123,6 +123,7 @@
 [data-theme='dark'] .btn-urgence-lg { background: rgba(185, 28, 28, 0.2); border-color: rgba(248, 113, 113, 0.5); color: #FCA5A5; }
 .hero-confort { margin-top: 14px; }
 .hero-confort .easy-btn { border: 1px solid #D6E0F5; background: #fff; }
+.hero-confort .easy-btn[aria-pressed='true'] { color: #fff; background: var(--royal-600); background-image: var(--grad-primaire); border-color: transparent; }
 .hero-note { margin: 18px 0 0; font-size: 14px; color: #56648A; }
 [data-theme='dark'] .hero-note { color: var(--text-soft); }
 
