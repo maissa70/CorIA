@@ -124,6 +124,7 @@
 .hero-confort { margin-top: 14px; }
 .hero-confort .easy-btn { border: 1px solid #D6E0F5; background: #fff; }
 .hero-confort .easy-btn[aria-pressed='true'] { color: #fff; background: var(--royal-600); background-image: var(--grad-primaire); border-color: transparent; }
+[data-theme='dark'] .hero-confort .easy-btn:not([aria-pressed='true']) { background: var(--surface); border-color: var(--border); color: var(--text); }
 .hero-note { margin: 18px 0 0; font-size: 14px; color: #56648A; }
 [data-theme='dark'] .hero-note { color: var(--text-soft); }
 
